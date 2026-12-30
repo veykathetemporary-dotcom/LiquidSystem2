@@ -12,8 +12,8 @@ android {
         applicationId = "com.liquidsystem"
         minSdk = 26
         targetSdk = 35
-        versionCode = providers.environmentVariable("LIQUID_VERSION_CODE").orNull?.toIntOrNull() ?: 1
-        versionName = providers.environmentVariable("LIQUID_VERSION_NAME").orNull ?: "1.0"
+        versionCode = providers.environmentVariable("LIQUID_VERSION_CODE").orNull?.toIntOrNull() ?: 2
+        versionName = providers.environmentVariable("LIQUID_VERSION_NAME").orNull ?: "1.0.1"
     }
 
     signingConfigs {
