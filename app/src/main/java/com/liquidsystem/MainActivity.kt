@@ -265,7 +265,7 @@ private fun LiquidPlayground() {
                 Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
                 }
             } else {
-                SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState, settings) { next -> settings = next; saveLiquidSettings(appContext, next) }
+                SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState, settings, selectedSettingsCategory, { selectedSettingsCategory = it }) { next -> settings = next; saveLiquidSettings(appContext, next) }
             }
             }
         }
@@ -281,7 +281,7 @@ private fun liquidScreenDepth(screen: String?): Int = when {
 
 
 @Composable
-private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState, settings: LiquidSettings, onSettingsChange: (LiquidSettings) -> Unit) {
+private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState, settings: LiquidSettings, selectedSettingsCategory: String?, onSettingsCategoryChange: (String?) -> Unit, onSettingsChange: (LiquidSettings) -> Unit) {
     val tabs = listOf(
         listOf("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
         listOf("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
@@ -296,7 +296,7 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
     // container: nesting two fill-height verticalScroll layouts can trigger an
     // infinite-height measurement exception and close the Activity.
     if (selectedTab == "settings") {
-        SettingsScreen(hazeState, settings, onSettingsChange, selectedSettingsCategory, { selectedSettingsCategory = it }, onBack)
+        SettingsScreen(hazeState, settings, onSettingsChange, selectedSettingsCategory, onSettingsCategoryChange, onBack)
         return
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 34.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
