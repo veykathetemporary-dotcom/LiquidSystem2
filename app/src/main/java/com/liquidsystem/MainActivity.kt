@@ -14,6 +14,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +35,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.Color
@@ -114,6 +118,7 @@ private fun LiquidPlayground() {
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderVelocity by remember { mutableFloatStateOf(0f) }
     var sliderWrinkle by remember { mutableFloatStateOf(0f) }
+    val snowHitboxes = remember { mutableStateListOf<Rect?>(null, null) }
     val distortionShader = remember {
         if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null
     }
@@ -181,19 +186,19 @@ private fun LiquidPlayground() {
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text("LIQUID SYSTEM", color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                        Text("DESIGN PLAYGROUND", color = MutedText, fontSize = 10.sp, letterSpacing = 1.6.sp)
+                        Text("CHRISTMAS EDITION", color = Color(0xFFB8D9D0), fontSize = 10.sp, letterSpacing = 1.6.sp)
                     }
                     Spacer(Modifier.weight(1f))
                     Icon(Icons.Default.Tune, null, tint = MutedText)
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("Make your UI", color = SoftWhite, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
-                    Text("feel alive.", color = GlassHighlight, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
-                    Text("A first look at the Liquid visual language.", color = MutedText, fontSize = 14.sp)
+                    Text("A little winter magic", color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
+                    Text("feel the snowfall.", color = Color(0xFFDCEEFF), fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Liquid glass, wrapped in a quiet Christmas night.", color = MutedText, fontSize = 14.sp)
                 }
 
-                GlassCard(hazeState) {
+                GlassCard(hazeState, onBounds = { snowHitboxes[0] = it }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Liquid surface", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -222,8 +227,8 @@ private fun LiquidPlayground() {
                     Text("${(intensity * 100).toInt()}%", color = GlassHighlight, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
 
-                GlassCard(hazeState) {
-                    Text("COMPONENT STUDY", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                GlassCard(hazeState, onBounds = { snowHitboxes[1] = it }) {
+                    Text("WINTER COMPONENTS", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
@@ -242,8 +247,9 @@ private fun LiquidPlayground() {
                 }
 
                 Spacer(Modifier.weight(1f))
-                Text("LIQUID SYSTEM  /  FOUNDATION 01", color = MutedText.copy(alpha = .7f), fontSize = 10.sp, letterSpacing = 1.3.sp)
+                Text("LIQUID SYSTEM  /  WINTER 01", color = MutedText.copy(alpha = .7f), fontSize = 10.sp, letterSpacing = 1.3.sp)
             }
+            ChristmasSnowfall(snowHitboxes.filterNotNull(), Modifier.fillMaxSize())
         }
     }
 }
@@ -556,11 +562,16 @@ private fun GlassSlider(
 @Composable
 private fun GlassCard(
     hazeState: HazeState,
+    onBounds: (Rect) -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(25.dp)
     Column(
         modifier = Modifier.fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                val p = coordinates.positionInRoot()
+                onBounds(Rect(p.x, p.y, p.x + coordinates.size.width, p.y + coordinates.size.height))
+            }
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
@@ -575,4 +586,87 @@ private fun GlassCard(
             .padding(20.dp),
         content = content
     )
+}
+
+
+private data class SnowParticle(
+    var x: Float, var y: Float, var vx: Float, var vy: Float,
+    val radius: Float, val seed: Float, var settled: Boolean = false
+)
+
+@Composable
+private fun ChristmasSnowfall(hitboxes: List<Rect>, modifier: Modifier = Modifier) {
+    val particles = remember { mutableStateListOf<SnowParticle>() }
+    var widthPx by remember { mutableFloatStateOf(1f) }
+    var heightPx by remember { mutableFloatStateOf(1f) }
+    var seedCounter by remember { mutableIntStateOf(0) }
+    var frameTick by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(Unit) {
+        var lastFrame = 0L
+        var spawnTimer = 0f
+        while (true) {
+            val now = withFrameNanos { it }
+            val dt = if (lastFrame == 0L) .016f else ((now - lastFrame) / 1_000_000_000f).coerceIn(0f, .04f)
+            lastFrame = now
+            spawnTimer += dt
+            if (spawnTimer >= .10f && particles.size < 160) {
+                spawnTimer = 0f
+                val seed = (++seedCounter * 73 % 997) / 997f
+                val r = (2.1f + seed * 3.1f) * (widthPx / 420f).coerceIn(.75f, 1.4f)
+                particles.add(SnowParticle(-r * 2f, seed * heightPx, 48f + seed * 46f, 12f + seed * 18f, r, seed * 6.28f))
+            }
+            val scale = (widthPx / 420f).coerceIn(.75f, 1.4f)
+            val gravity = 190f * scale
+            val iterator = particles.iterator()
+            while (iterator.hasNext()) {
+                val p = iterator.next()
+                if (p.settled) continue
+                val oldY = p.y
+                p.vy = (p.vy + gravity * dt).coerceAtMost(270f * scale)
+                p.x += (p.vx + kotlin.math.sin(now / 1_000_000_000f * 1.8f + p.seed) * 13f) * dt
+                p.y += p.vy * dt
+                val hit = hitboxes.firstOrNull { b ->
+                    p.x >= b.left + p.radius && p.x <= b.right - p.radius &&
+                        oldY + p.radius <= b.top && p.y + p.radius >= b.top
+                }
+                if (hit != null) {
+                    p.y = hit.top - p.radius * .42f
+                    p.vy = 0f
+                    p.vx = 0f
+                    p.settled = true
+                } else if (p.y > heightPx + p.radius || p.x > widthPx + p.radius * 2f) {
+                    iterator.remove()
+                }
+            }
+            frameTick++
+        }
+    }
+
+    Canvas(modifier = modifier.onSizeChanged {
+        widthPx = it.width.toFloat()
+        heightPx = it.height.toFloat()
+    }) {
+        val tick = frameTick
+        particles.forEach { p -> drawSoftSnow(p.x, p.y, p.radius, p.seed) }
+    }
+}
+
+private fun DrawScope.drawSoftSnow(x: Float, y: Float, radius: Float, seed: Float) {
+    val path = Path()
+    val count = 8
+    for (i in 0 until count) {
+        val a = i * (Math.PI * 2.0 / count).toFloat() + seed * .1f
+        val irregular = .78f + kotlin.math.sin(i * 2.31f + seed) * .13f +
+            if (i % 3 == 0) .10f else 0f
+        val px = x + kotlin.math.cos(a) * radius * irregular
+        val py = y + kotlin.math.sin(a) * radius * irregular * .76f
+        if (i == 0) path.moveTo(px, py) else path.quadraticTo(
+            x + kotlin.math.cos(a - .22f) * radius * 1.03f,
+            y + kotlin.math.sin(a - .22f) * radius * .84f, px, py
+        )
+    }
+    path.close()
+    drawPath(path, Color(0xFFEAF5FF).copy(alpha = .9f))
+    drawCircle(Color.White.copy(alpha = .38f), radius * .22f, Offset(x - radius * .2f, y - radius * .2f))
 }
