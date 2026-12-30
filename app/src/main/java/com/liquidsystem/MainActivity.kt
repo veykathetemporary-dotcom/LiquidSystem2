@@ -567,9 +567,10 @@ private fun ChristmasSnowCaps(
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
-        val capHeight = 25.dp.toPx()
-        val edgeOverlap = 7.dp.toPx()
-        val shadowDrop = 2.2.dp.toPx()
+        // Keep the snowbank visibly ABOVE the card boundary; only its thin base overlaps the glass.
+        val capHeight = 38.dp.toPx()
+        val edgeOverlap = 2.5.dp.toPx()
+        val shadowDrop = 1.6.dp.toPx()
 
         anchors.forEach { anchor ->
             val bounds = anchor.bounds
