@@ -381,11 +381,11 @@ private fun MiniGlassSwitch(
 
     Box(
         Modifier.size(width = 43.dp, height = 25.dp)
+            .clip(shape)
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 22.dp, noiseFactor = 0f)
             )
-            .clip(shape)
             .background(
                 Brush.horizontalGradient(
                     listOf(
@@ -409,11 +409,11 @@ private fun MiniGlassSwitch(
                     scaleX = lensScale
                     scaleY = 2f - lensScale
                 }
+                .clip(thumbShape)
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 20.dp, noiseFactor = 0f)
                 )
-                .clip(thumbShape)
                 .shadow(4.dp, thumbShape)
                 .background(
                     Brush.verticalGradient(
@@ -495,11 +495,11 @@ private fun GlassSwitch(
                     )
                 )
             }
+            .clip(shape)
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 26.dp, noiseFactor = 0f)
             )
-            .clip(shape)
             .semantics { role = Role.Switch }
             .clickable { onCheckedChange(!checked) }
             .background(
@@ -518,6 +518,7 @@ private fun GlassSwitch(
                     scaleX = lensScale
                     scaleY = 2f - lensScale
                 }
+                .clip(thumbShape)
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
@@ -527,7 +528,6 @@ private fun GlassSwitch(
                         noiseFactor = 0f
                     )
                 )
-                .clip(thumbShape)
                 .shadow(5.dp, thumbShape)
                 .background(
                     Brush.verticalGradient(
@@ -714,6 +714,7 @@ private fun GlassSlider(
                     scaleX = 1f - deformation * .28f
                     scaleY = 1f + deformation * .34f
                 }
+                .clip(trackShape)
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
@@ -723,7 +724,6 @@ private fun GlassSlider(
                         noiseFactor = 0f
                     )
                 )
-                .clip(trackShape)
                 .shadow(7.dp, trackShape)
                 .background(
                     Brush.verticalGradient(
@@ -764,11 +764,11 @@ private fun GlassCard(
     val shape = RoundedCornerShape(25.dp)
     Column(
         modifier = Modifier.fillMaxWidth()
+            .clip(shape)
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 28.dp, noiseFactor = 0f)
             )
-            .clip(shape)
             .background(Color.White.copy(alpha = .065f), shape)
             .border(
                 1.dp,
