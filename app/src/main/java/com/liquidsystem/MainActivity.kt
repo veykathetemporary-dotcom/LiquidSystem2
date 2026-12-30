@@ -1,10 +1,14 @@
 package com.liquidsystem
 
 import android.os.Bundle
+import android.os.Build
+import android.graphics.RuntimeShader
+import android.graphics.RenderEffect as AndroidRenderEffect
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.infiniteRepeatable
@@ -31,6 +35,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +47,9 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +63,34 @@ private val GlassHighlight = Color(0xFFD8E9FF)
 private val MutedText = Color(0xFFA4AEC2)
 private val SoftWhite = Color(0xFFF5F8FF)
 
+private const val LIQUID_DISTORTION_SHADER = """
+    uniform shader content;
+    uniform float2 switchCenter;
+    uniform float2 sliderCenter;
+    uniform float time;
+    uniform float strength;
+    uniform float radius;
+
+    float2 refractPoint(float2 point, float2 center) {
+        float2 delta = point - center;
+        float distanceFromCenter = length(delta);
+        if (distanceFromCenter >= radius || distanceFromCenter < 0.001) {
+            return point;
+        }
+        float edge = 1.0 - distanceFromCenter / radius;
+        float lens = edge * edge * smoothstep(0.0, 0.18, edge);
+        float ripple = sin(distanceFromCenter * 0.055 - time * 2.2) * 0.16;
+        float amount = strength * lens * (1.0 + ripple);
+        return point + (delta / distanceFromCenter) * amount;
+    }
+
+    half4 main(float2 coord) {
+        float2 samplePoint = refractPoint(coord, switchCenter);
+        samplePoint = refractPoint(samplePoint, sliderCenter);
+        return content.eval(samplePoint);
+    }
+"""
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +103,30 @@ private fun LiquidPlayground() {
     var enabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
     val hazeState = remember { HazeState() }
+    var switchLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
+    var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
+    val distortionShader = remember {
+        if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null
+    }
+    val distortionEffect = remember(distortionShader) {
+        distortionShader?.let {
+            AndroidRenderEffect.createRuntimeShaderEffect(it, "content").asComposeRenderEffect()
+        }
+    }
+    val shaderClock = rememberInfiniteTransition(label = "physical glass refraction")
+    val distortionTime by shaderClock.animateFloat(
+        initialValue = 0f,
+        targetValue = 6.28318f,
+        animationSpec = infiniteRepeatable(tween(4200), repeatMode = RepeatMode.Restart),
+        label = "refractive wave phase"
+    )
+    SideEffect {
+        distortionShader?.setFloatUniform("switchCenter", switchLensCenter.x, switchLensCenter.y)
+        distortionShader?.setFloatUniform("sliderCenter", sliderLensCenter.x, sliderLensCenter.y)
+        distortionShader?.setFloatUniform("time", distortionTime)
+        distortionShader?.setFloatUniform("strength", 17f)
+        distortionShader?.setFloatUniform("radius", 104f)
+    }
 
     MaterialTheme {
         Box(
@@ -76,6 +136,7 @@ private fun LiquidPlayground() {
             Box(
                 Modifier.fillMaxSize()
                     .background(Brush.linearGradient(listOf(Void, Color(0xFF10172A), Color(0xFF090B13))))
+                    .graphicsLayer { distortionEffect?.let { renderEffect = it } }
                     .hazeSource(hazeState)
             ) {
                 Box(
@@ -127,11 +188,21 @@ private fun LiquidPlayground() {
                             Spacer(Modifier.height(5.dp))
                             Text("Translucent · dimensional · fluid", color = MutedText, fontSize = 12.sp)
                         }
-                        GlassSwitch(checked = enabled, hazeState = hazeState, onCheckedChange = { enabled = it })
+                        GlassSwitch(
+                            checked = enabled,
+                            hazeState = hazeState,
+                            onLensPosition = { switchLensCenter = it },
+                            onCheckedChange = { enabled = it }
+                        )
                     }
                     Spacer(Modifier.height(22.dp))
                     Text("AMBIENT INTENSITY", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                    GlassSlider(value = intensity, hazeState = hazeState, onValueChange = { intensity = it })
+                    GlassSlider(
+                        value = intensity,
+                        hazeState = hazeState,
+                        onLensPosition = { sliderLensCenter = it },
+                        onValueChange = { intensity = it }
+                    )
                     Text("${(intensity * 100).toInt()}%", color = GlassHighlight, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
 
@@ -165,6 +236,7 @@ private fun LiquidPlayground() {
 private fun GlassSwitch(
     checked: Boolean,
     hazeState: HazeState,
+    onLensPosition: (Offset) -> Unit,
     onCheckedChange: (Boolean) -> Unit
 ) {
     val progress by animateFloatAsState(
@@ -198,6 +270,15 @@ private fun GlassSwitch(
 
     Box(
         modifier = Modifier.size(width = 62.dp, height = 36.dp)
+            .onGloballyPositioned { coordinates ->
+                val origin = coordinates.positionInRoot()
+                onLensPosition(
+                    Offset(
+                        origin.x + with(density) { (thumbOffset + 24.dp).toPx() },
+                        origin.y + coordinates.size.height / 2f
+                    )
+                )
+            }
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 26.dp, noiseFactor = 0f)
@@ -272,6 +353,7 @@ private fun GlassSwitch(
 private fun GlassSlider(
     value: Float,
     hazeState: HazeState,
+    onLensPosition: (Offset) -> Unit,
     onValueChange: (Float) -> Unit
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
@@ -302,6 +384,17 @@ private fun GlassSlider(
 
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth().height(56.dp)
+            .onGloballyPositioned { coordinates ->
+                val origin = coordinates.positionInRoot()
+                val halfThumb = with(density) { thumbWidth.toPx() / 2f }
+                val travel = (coordinates.size.width - with(density) { thumbWidth.toPx() }).coerceAtLeast(1f)
+                onLensPosition(
+                    Offset(
+                        origin.x + halfThumb + travel * animatedValue,
+                        origin.y + coordinates.size.height / 2f
+                    )
+                )
+            }
             .onSizeChanged { widthPx = max(1, it.width).toFloat() }
             .pointerInput(widthPx) {
                 val halfThumbPx = thumbWidth.toPx() / 2f
