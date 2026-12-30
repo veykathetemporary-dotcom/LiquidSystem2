@@ -117,6 +117,8 @@ private fun LiquidPlayground() {
     var winterEnabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
     var selectedSystemUiTab by remember { mutableStateOf<String?>(null) }
+    val dashboardScrollState = rememberScrollState()
+    val systemUiScrollState = rememberScrollState()
     BackHandler(enabled = selectedSystemUiTab != null) {
         selectedSystemUiTab = if (selectedSystemUiTab == "overview") null else "overview"
     }
@@ -145,8 +147,22 @@ private fun LiquidPlayground() {
                 Box(Modifier.align(Alignment.CenterStart).offset((-145).dp, 110.dp).size(280.dp).background(LiquidBlue.copy(.18f), CircleShape).blur(86.dp))
                 Box(Modifier.align(Alignment.BottomEnd).offset(100.dp, 110.dp).size(250.dp).background(Color(0xFFB88A4A).copy(.10f), CircleShape).blur(82.dp))
             }
-            if (selectedSystemUiTab == null) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
+            AnimatedContent(
+                targetState = selectedSystemUiTab,
+                transitionSpec = {
+                    val goingDeeper = liquidScreenDepth(targetState) > liquidScreenDepth(initialState)
+                    if (goingDeeper) {
+                        (slideInHorizontally(tween(380)) { it / 5 } + fadeIn(tween(300))) togetherWith
+                            (slideOutHorizontally(tween(260)) { -it / 9 } + fadeOut(tween(220)))
+                    } else {
+                        (slideInHorizontally(tween(340)) { -it / 7 } + fadeIn(tween(280))) togetherWith
+                            (slideOutHorizontally(tween(260)) { it / 6 } + fadeOut(tween(210)))
+                    }.using(androidx.compose.animation.SizeTransform(clip = false))
+                },
+                label = "Liquid feature navigation"
+            ) { destination ->
+            if (destination == null) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(dashboardScrollState).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(45.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF234C50), Color(0xFF17243A)))).border(1.dp, Color(0xFFB9E6D8).copy(.22f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Bolt, null, tint = Color(0xFFD8F6E9), modifier = Modifier.size(23.dp)) }
                     Spacer(Modifier.width(12.dp))
@@ -208,14 +224,21 @@ private fun LiquidPlayground() {
                 Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
                 }
             } else {
-                SystemUiScreen(hazeState, selectedSystemUiTab!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle })
+                SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState)
+            }
             }
         }
     }
 }
 
+private fun liquidScreenDepth(screen: String?): Int = when {
+    screen == null -> 0
+    screen == "overview" -> 1
+    else -> 2
+}
+
 @Composable
-private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit) {
+private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState) {
     val tabs = listOf(
         listOf("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
         listOf("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
@@ -226,7 +249,7 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
     var duration by remember(selectedTab) { mutableFloatStateOf(.55f) }
     var intensity by remember(selectedTab) { mutableFloatStateOf(.7f) }
     val current = tabs.firstOrNull { it[0] == selectedTab }
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 34.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 34.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(14.dp)).clickable { if (selectedTab == "overview") onBack() else onSelectTab("overview") }, contentAlignment = Alignment.Center) { Text("‹", color = SoftWhite, fontSize = 27.sp) }
             Spacer(Modifier.width(13.dp))
