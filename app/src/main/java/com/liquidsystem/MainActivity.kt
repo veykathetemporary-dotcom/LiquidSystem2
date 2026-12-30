@@ -477,7 +477,7 @@ private fun MiniGlassSwitch(
 @Composable
 private fun ModuleDivider() { Spacer(Modifier.height(8.dp)); Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(.065f))); Spacer(Modifier.height(8.dp)) }
 @Composable
-private fun GlassSwitch(
+internal fun GlassSwitch(
     checked: Boolean,
     hazeState: HazeState,
     onLensPosition: (Offset) -> Unit,
@@ -590,7 +590,7 @@ private fun GlassSwitch(
 }
 
 @Composable
-private fun GlassSlider(
+internal fun GlassSlider(
     value: Float,
     hazeState: HazeState,
     onLensPosition: (Offset) -> Unit,
