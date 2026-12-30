@@ -74,7 +74,7 @@ private const val LIQUID_DISTORTION_SHADER = """
     uniform float sliderVelocity;
     uniform float wrinkleAmount;
 
-    float2 refractPoint(float2 point, float2 center) {
+    float2 refractPoint(float2 point, float2 center, float sliderLens) {
         float2 delta = point - center;
         float distanceFromCenter = length(delta);
         if (distanceFromCenter >= radius || distanceFromCenter < 0.001) {
@@ -84,16 +84,16 @@ private const val LIQUID_DISTORTION_SHADER = """
         float lens = edge * edge * smoothstep(0.0, 0.18, edge);
         float ripple = sin(distanceFromCenter * 0.055 - time * 2.2) * 0.16;
         float wrinkleWave = sin(distanceFromCenter * 0.72 - time * 5.0 + sliderVelocity * 1.8);
-        float wrinkles = wrinkleWave * wrinkleAmount * lens * smoothstep(0.0, 0.24, edge);
-        float directional = sliderVelocity * lens * 2.4;
+        float wrinkles = wrinkleWave * wrinkleAmount * lens * smoothstep(0.0, 0.24, edge) * sliderLens;
+        float directional = sliderVelocity * lens * 2.4 * sliderLens;
         float amount = strength * lens * (1.0 + ripple) + wrinkles;
         float2 normal = delta / distanceFromCenter;
         return point + normal * amount + float2(directional, 0.0);
     }
 
     half4 main(float2 coord) {
-        float2 samplePoint = refractPoint(coord, switchCenter);
-        samplePoint = refractPoint(samplePoint, sliderCenter);
+        float2 samplePoint = refractPoint(coord, switchCenter, 0.0);
+        samplePoint = refractPoint(samplePoint, sliderCenter, 1.0);
         return content.eval(samplePoint);
     }
 """
