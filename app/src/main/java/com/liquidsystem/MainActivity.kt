@@ -111,149 +111,116 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun LiquidPlayground() {
-    var enabled by remember { mutableStateOf(true) }
+    var masterEnabled by remember { mutableStateOf(true) }
+    var glassEnabled by remember { mutableStateOf(true) }
+    var motionEnabled by remember { mutableStateOf(true) }
+    var winterEnabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
     val hazeState = remember { HazeState() }
     var switchLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderVelocity by remember { mutableFloatStateOf(0f) }
     var sliderWrinkle by remember { mutableFloatStateOf(0f) }
-    val snowAnchors = remember { mutableStateListOf<SnowSurface?>(null, null) }
-    val distortionShader = remember {
-        if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null
-    }
-    val distortionEffect = remember(distortionShader) {
-        distortionShader?.let {
-            AndroidRenderEffect.createRuntimeShaderEffect(it, "content").asComposeRenderEffect()
-        }
-    }
-    val shaderClock = rememberInfiniteTransition(label = "physical glass refraction")
-    val distortionTime by shaderClock.animateFloat(
-        initialValue = 0f,
-        targetValue = 6.28318f,
-        animationSpec = infiniteRepeatable(tween(4200), repeatMode = RepeatMode.Restart),
-        label = "refractive wave phase"
-    )
-    val currentDistortionTime = distortionTime
+    val snowAnchors = remember { mutableStateListOf<SnowSurface?>(null, null, null) }
+    val distortionShader = remember { if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null }
+    val distortionEffect = remember(distortionShader) { distortionShader?.let { AndroidRenderEffect.createRuntimeShaderEffect(it, "content").asComposeRenderEffect() } }
+    val clock = rememberInfiniteTransition(label = "glass refraction")
+    val time by clock.animateFloat(0f, 6.28318f, infiniteRepeatable(tween(4200), repeatMode = RepeatMode.Restart), label = "refractive phase")
     SideEffect {
         distortionShader?.setFloatUniform("switchCenter", switchLensCenter.x, switchLensCenter.y)
         distortionShader?.setFloatUniform("sliderCenter", sliderLensCenter.x, sliderLensCenter.y)
-        distortionShader?.setFloatUniform("time", currentDistortionTime)
+        distortionShader?.setFloatUniform("time", time)
         distortionShader?.setFloatUniform("strength", 17f)
         distortionShader?.setFloatUniform("radius", 104f)
         distortionShader?.setFloatUniform("sliderVelocity", sliderVelocity)
         distortionShader?.setFloatUniform("wrinkleAmount", sliderWrinkle * 4.5f)
     }
-
     MaterialTheme {
-        Box(
-            modifier = Modifier.fillMaxSize().background(Void)
-        ) {
-            // Haze captures this live background layer for the glass surfaces above it.
-            Box(
-                Modifier.fillMaxSize()
-                    .background(Brush.linearGradient(listOf(Void, Color(0xFF10172A), Color(0xFF090B13))))
-                    .hazeSource(hazeState)
-                    .graphicsLayer { distortionEffect?.let { renderEffect = it } }
-            ) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).offset(x = 75.dp, y = (-65).dp)
-                        .size(230.dp).background(IrisViolet.copy(alpha = 0.18f), RoundedCornerShape(100))
-                        .blur(65.dp)
-                )
-                Box(
-                    Modifier.align(Alignment.CenterStart).offset(x = (-100).dp, y = 30.dp)
-                        .size(220.dp).background(LiquidBlue.copy(alpha = 0.18f), RoundedCornerShape(100))
-                        .blur(70.dp)
-                )
+        Box(Modifier.fillMaxSize().background(Void)) {
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF07120F), Color(0xFF0A1420), Void, Color(0xFF101126)))).hazeSource(hazeState).graphicsLayer { distortionEffect?.let { renderEffect = it } }) {
+                Box(Modifier.align(Alignment.TopEnd).offset(90.dp, (-90).dp).size(270.dp).background(Color(0xFF1E6650).copy(.25f), CircleShape).blur(78.dp))
+                Box(Modifier.align(Alignment.CenterStart).offset((-145).dp, 110.dp).size(280.dp).background(LiquidBlue.copy(.18f), CircleShape).blur(86.dp))
+                Box(Modifier.align(Alignment.BottomEnd).offset(100.dp, 110.dp).size(250.dp).background(Color(0xFFB88A4A).copy(.10f), CircleShape).blur(82.dp))
             }
-
-            Column(
-                modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 22.dp, vertical = 30.dp),
-                verticalArrangement = Arrangement.spacedBy(22.dp)
-            ) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = RoundedCornerShape(15.dp),
-                        color = Color.White.copy(alpha = 0.08f),
-                        modifier = Modifier.size(44.dp)
-                            .border(1.dp, Color.White.copy(.12f), RoundedCornerShape(15.dp))
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Bolt, null, tint = GlassHighlight)
-                        }
-                    }
+                    Box(Modifier.size(45.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF234C50), Color(0xFF17243A)))).border(1.dp, Color(0xFFB9E6D8).copy(.22f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Bolt, null, tint = Color(0xFFD8F6E9), modifier = Modifier.size(23.dp)) }
                     Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("LIQUID SYSTEM", color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                        Text("CHRISTMAS EDITION", color = Color(0xFFB8D9D0), fontSize = 10.sp, letterSpacing = 1.6.sp)
-                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text("LIQUID SYSTEM", color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Text("WINTER MODULE", color = Color(0xFF9BC9B7), fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.8.sp) }
                     Spacer(Modifier.weight(1f))
-                    Icon(Icons.Default.Tune, null, tint = MutedText)
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.11f), CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Default.Tune, null, tint = MutedText, modifier = Modifier.size(19.dp)) }
                 }
-
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("A little winter magic", color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
-                    Text("feel the snowfall.", color = Color(0xFFDCEEFF), fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Liquid glass, wrapped in a quiet Christmas night.", color = MutedText, fontSize = 14.sp)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("A little more", color = MutedText, fontSize = 13.sp, letterSpacing = .4.sp)
+                    Text("magic in every", color = SoftWhite, fontSize = 31.sp, lineHeight = 35.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.8).sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) { Text("moment.", color = SoftWhite, fontSize = 31.sp, lineHeight = 35.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.8).sp); Spacer(Modifier.width(9.dp)); Text("✳", color = Color(0xFFD6BD88), fontSize = 21.sp) }
+                    Text("Your interface, tuned for a quieter kind of winter.", color = MutedText, fontSize = 13.sp, lineHeight = 19.sp)
                 }
-
                 GlassCard(hazeState, onBounds = { snowAnchors[0] = it }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Liquid surface", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.height(5.dp))
-                            Text("Translucent · dimensional · fluid", color = MutedText, fontSize = 12.sp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) { Box(Modifier.size(6.dp).background(Color(0xFF9AD8B5), CircleShape)); Text("MODULE INTERFACE", color = Color(0xFFB9D8C9), fontSize = 9.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.SemiBold) }
+                            Text("Liquid engine", color = SoftWhite, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Glass, motion and atmosphere.", color = MutedText, fontSize = 12.sp)
                         }
-                        GlassSwitch(
-                            checked = enabled,
-                            hazeState = hazeState,
-                            onLensPosition = { switchLensCenter = it },
-                            onCheckedChange = { enabled = it }
-                        )
+                        GlassSwitch(checked = masterEnabled, hazeState = hazeState, onLensPosition = { switchLensCenter = it }, onCheckedChange = { masterEnabled = it; glassEnabled = it; motionEnabled = it; winterEnabled = it })
                     }
-                    Spacer(Modifier.height(22.dp))
-                    Text("AMBIENT INTENSITY", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                    GlassSlider(
-                        value = intensity,
-                        hazeState = hazeState,
-                        onLensPosition = { sliderLensCenter = it },
-                        onMotion = { velocity, wrinkle ->
-                            sliderVelocity = velocity
-                            sliderWrinkle = wrinkle
-                        },
-                        onValueChange = { intensity = it }
-                    )
-                    Text("${(intensity * 100).toInt()}%", color = GlassHighlight, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                }
-
-                GlassCard(hazeState, onBounds = { snowAnchors[1] = it }) {
-                    Text("WINTER COMPONENTS", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                    Spacer(Modifier.height(17.dp))
+                    Box(Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(19.dp)).background(Brush.linearGradient(listOf(Color(0xFF173A3A).copy(.78f), Color(0xFF18243A).copy(.78f), Color(0xFF25213A).copy(.70f)))).border(1.dp, Color.White.copy(.10f), RoundedCornerShape(19.dp))) {
+                        Box(Modifier.align(Alignment.Center).size(105.dp).background(Brush.radialGradient(listOf(Color(0xFFB8E8D6).copy(.30f), Color(0xFF6D9DCB).copy(.17f), Color.Transparent)), CircleShape))
+                        Box(Modifier.align(Alignment.Center).size(68.dp).background(Brush.radialGradient(listOf(Color(0xFFE2F8EE).copy(.25f), Color(0xFF7FAED6).copy(.13f), Color(0xFF25334B).copy(.12f))), CircleShape).border(1.dp, Color(0xFFD8F5E9).copy(.27f), CircleShape))
+                        Text("✳", modifier = Modifier.align(Alignment.Center), color = Color(0xFFE7F4E9).copy(.88f), fontSize = 26.sp)
+                        Text("LIVE VISUAL PREVIEW", modifier = Modifier.align(Alignment.BottomStart).padding(13.dp), color = Color(0xFFB7CDBF), fontSize = 8.sp, letterSpacing = 1.5.sp)
+                        Text("01  /  03", modifier = Modifier.align(Alignment.BottomEnd).padding(13.dp), color = MutedText, fontSize = 9.sp, letterSpacing = 1.sp)
+                    }
                     Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = { enabled = !enabled },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LiquidBlue),
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Primary action", color = Color.White) }
-                        OutlinedButton(
-                            onClick = { intensity = 0.72f },
-                            shape = RoundedCornerShape(16.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(.18f)),
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Reset", color = SoftWhite) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) { Text("System integration", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Text("Root connection · interface preview", color = MutedText, fontSize = 10.sp) }
+                        Box(Modifier.clip(RoundedCornerShape(30.dp)).background(Color(0xFFD6BD88).copy(.12f)).border(1.dp, Color(0xFFD6BD88).copy(.25f), RoundedCornerShape(30.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) { Text("PREVIEW", color = Color(0xFFE5D1A8), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
                     }
                 }
-
-                Spacer(Modifier.weight(1f))
-                Text("LIQUID SYSTEM  /  WINTER 01", color = MutedText.copy(alpha = .7f), fontSize = 10.sp, letterSpacing = 1.3.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) { Text("MODULE CONTROLS", color = SoftWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.7.sp); Spacer(Modifier.weight(1f)); Text("03 COMPONENTS", color = MutedText, fontSize = 9.sp, letterSpacing = 1.sp) }
+                GlassCard(hazeState, onBounds = { snowAnchors[1] = it }) {
+                    DashboardModuleRow("Glass surfaces", "Depth, blur and refraction", "◈", glassEnabled) { glassEnabled = it; masterEnabled = glassEnabled || motionEnabled || winterEnabled }
+                    ModuleDivider()
+                    DashboardModuleRow("Motion engine", "Natural, responsive movement", "⌁", motionEnabled) { motionEnabled = it; masterEnabled = glassEnabled || motionEnabled || winterEnabled }
+                    ModuleDivider()
+                    DashboardModuleRow("Winter ambience", "Seasonal light and atmosphere", "✳", winterEnabled) { winterEnabled = it; masterEnabled = glassEnabled || motionEnabled || winterEnabled }
+                }
+                GlassCard(hazeState, onBounds = { snowAnchors[2] = it }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("AMBIENT LIGHT", color = MutedText, fontSize = 9.sp, letterSpacing = 1.6.sp); Text("Set the atmosphere", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }; Text("${(intensity * 100).toInt()}%", color = Color(0xFFC9E5D8), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                    Spacer(Modifier.height(12.dp))
+                    GlassSlider(value = intensity, hazeState = hazeState, onLensPosition = { sliderLensCenter = it }, onMotion = { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, onValueChange = { intensity = it })
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("SUBTLE", color = MutedText.copy(.75f), fontSize = 8.sp, letterSpacing = 1.sp); Text("RADIANT", color = MutedText.copy(.75f), fontSize = 8.sp, letterSpacing = 1.sp) }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
             }
             ChristmasSnowCaps(snowAnchors.filterNotNull(), Modifier.fillMaxSize())
         }
     }
 }
 
+@Composable
+private fun DashboardModuleRow(title: String, subtitle: String, symbol: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.085f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) { Text(symbol, color = Color(0xFFB9DCCB), fontSize = 19.sp, fontWeight = FontWeight.Medium) }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) { Text(title, color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.SemiBold); Text(subtitle, color = MutedText, fontSize = 10.sp) }
+        MiniGlassSwitch(checked, onCheckedChange)
+    }
+}
+
+@Composable
+private fun MiniGlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val progress by animateFloatAsState(if (checked) 1f else 0f, animationSpec = spring(dampingRatio = .68f, stiffness = 360f), label = "module toggle")
+    val shape = RoundedCornerShape(50)
+    Box(Modifier.size(width = 43.dp, height = 25.dp).clip(shape).background(Color.White.copy(.06f)).border(1.dp, Color.White.copy(.13f), shape).clickable { onCheckedChange(!checked) }, contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.padding(start = 3.dp).offset(x = 18.dp * progress).size(19.dp).background(Brush.linearGradient(if (checked) listOf(Color(0xFFBFE9D7), Color(0xFF7BBFA7)) else listOf(Color(0xFF8995A6), Color(0xFF657184))), CircleShape).border(1.dp, Color.White.copy(.22f), CircleShape))
+    }
+}
+
+@Composable
+private fun ModuleDivider() { Spacer(Modifier.height(8.dp)); Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(.065f))); Spacer(Modifier.height(8.dp)) }
 @Composable
 private fun GlassSwitch(
     checked: Boolean,
