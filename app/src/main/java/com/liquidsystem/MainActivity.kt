@@ -131,6 +131,8 @@ private fun LiquidPlayground() {
     var winterEnabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
     var selectedSystemUiTab by remember { mutableStateOf<String?>(null) }
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    var settings by remember { mutableStateOf(loadLiquidSettings(appContext)) }
     val dashboardScrollState = rememberScrollState()
     val systemUiScrollState = rememberScrollState()
     BackHandler(enabled = selectedSystemUiTab != null) {
@@ -149,22 +151,31 @@ private fun LiquidPlayground() {
         distortionShader?.setFloatUniform("switchCenter", switchLensCenter.x, switchLensCenter.y)
         distortionShader?.setFloatUniform("sliderCenter", sliderLensCenter.x, sliderLensCenter.y)
         distortionShader?.setFloatUniform("time", time)
-        distortionShader?.setFloatUniform("strength", 17f)
+        distortionShader?.setFloatUniform("strength", 17f * settings.refraction * settings.distortion)
+        (appContext as? android.app.Activity)?.window?.let { displayWindow ->
+            displayWindow.attributes = displayWindow.attributes.apply { preferredRefreshRate = settings.refreshRate.toFloat() }
+        }
         distortionShader?.setFloatUniform("radius", 104f)
         distortionShader?.setFloatUniform("sliderVelocity", sliderVelocity)
         distortionShader?.setFloatUniform("wrinkleAmount", sliderWrinkle * 4.5f)
     }
     MaterialTheme {
+      CompositionLocalProvider(
+        LocalLiquidGlassOpacity provides settings.glassTransparency,
+        LocalLiquidGlassBlur provides settings.glassBlur,
+        LocalLiquidHighlight provides settings.highlights
+      ) {
         Box(Modifier.fillMaxSize().background(Void)) {
             Image(
                 painter = painterResource(id = R.drawable.christmas_background),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
-                    .blur(6.dp)
+                    .blur(settings.wallpaperBlur.dp)
                     .hazeSource(hazeState)
                     .graphicsLayer { distortionEffect?.let { renderEffect = it } }
             )
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = settings.backgroundDim)))
             AnimatedContent(
                 targetState = selectedSystemUiTab,
                 transitionSpec = {
@@ -238,10 +249,11 @@ private fun LiquidPlayground() {
                 Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
                 }
             } else {
-                SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState)
+                SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState, settings) { next -> settings = next; saveLiquidSettings(appContext, next) }
             }
             }
         }
+      }
     }
 }
 
@@ -253,7 +265,7 @@ private fun liquidScreenDepth(screen: String?): Int = when {
 
 
 @Composable
-private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState) {
+private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState), settings: LiquidSettings, onSettingsChange: (LiquidSettings) -> Unit {
     val tabs = listOf(
         listOf("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
         listOf("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
@@ -271,45 +283,7 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text("LIQUID SYSTEM", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp); Text("SYSTEM UI STUDIO", color = Color(0xFF9BC9B7), fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.5.sp) }
         }
         if (selectedTab == "settings") {
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text("PREFERENCES", color = Color(0xFF9BC9B7), fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.SemiBold)
-                Text("Settings", color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp)
-                Text("App details and visual system information.", color = MutedText, fontSize = 13.sp)
-            }
-            GlassCard(hazeState) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF234C50), Color(0xFF17243A)))).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Bolt, null, tint = Color(0xFFD8F6E9), modifier = Modifier.size(21.dp)) }
-                    Spacer(Modifier.width(13.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Liquid System", color = SoftWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Winter module · UI preview", color = MutedText, fontSize = 11.sp)
-                    }
-                }
-            }
-            GlassCard(hazeState) {
-                Text("DISPLAY", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("High refresh-rate request", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        Text("Requests 120 Hz when supported by your device.", color = MutedText, fontSize = 10.sp)
-                    }
-                    Text("120 Hz", color = Color(0xFFB9D8C9), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                }
-                Spacer(Modifier.height(15.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Wallpaper", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        Text("Christmas artwork · softly blurred background", color = MutedText, fontSize = 10.sp)
-                    }
-                    Text("ACTIVE", color = Color(0xFFB9D8C9), fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
-                }
-            }
-            GlassCard(hazeState) {
-                Text("ABOUT", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
-                Spacer(Modifier.height(10.dp))
-                Text("Liquid System is an experimental interface preview. Root-level system integration and module actions are not enabled in this UI build.", color = MutedText, fontSize = 11.sp, lineHeight = 17.sp)
-            }
+            SettingsScreen(hazeState, settings, onSettingsChange, onBack)
         } else if (selectedTab == "overview") {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("System UI", color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp); Text("Choose an interface element to shape its motion and personality.", color = MutedText, fontSize = 13.sp, lineHeight = 19.sp) }
             GlassCard(hazeState) {
@@ -800,12 +774,12 @@ private fun GlassCard(
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
-                style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 28.dp, noiseFactor = 0f)
+                style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = LocalLiquidGlassBlur.current.dp, noiseFactor = 0f)
             )
-            .background(Color.White.copy(alpha = .065f), shape)
+            .background(Color.White.copy(alpha = LocalLiquidGlassOpacity.current), shape)
             .border(
                 1.dp,
-                Brush.linearGradient(listOf(Color.White.copy(.34f), Color.White.copy(.08f))),
+                Brush.linearGradient(listOf(Color.White.copy(.34f * LocalLiquidHighlight.current), Color.White.copy(.08f * LocalLiquidHighlight.current))),
                 shape
             )
             .padding(20.dp),
