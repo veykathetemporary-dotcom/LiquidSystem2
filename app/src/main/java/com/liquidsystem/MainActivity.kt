@@ -136,7 +136,12 @@ private fun LiquidPlayground() {
     val dashboardScrollState = rememberScrollState()
     val systemUiScrollState = rememberScrollState()
     BackHandler(enabled = selectedSystemUiTab != null) {
-        selectedSystemUiTab = if (selectedSystemUiTab == "overview") null else "overview"
+        // Android/Samsung system Back from Settings returns straight to the
+        // dashboard. Other System UI sub-pages still return to their overview.
+        selectedSystemUiTab = when (selectedSystemUiTab) {
+            "settings", "overview" -> null
+            else -> "overview"
+        }
     }
     val hazeState = remember { HazeState() }
     var switchLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
