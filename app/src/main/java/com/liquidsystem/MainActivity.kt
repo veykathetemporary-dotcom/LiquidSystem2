@@ -179,11 +179,11 @@ private fun LiquidPlayground() {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("MODULE CONTROLS", color = SoftWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.7.sp); Spacer(Modifier.weight(1f)); Text("03 COMPONENTS", color = MutedText, fontSize = 9.sp, letterSpacing = 1.sp) }
                 GlassCard(hazeState) {
-                    DashboardModuleRow("Glass surfaces", "Depth, blur and refraction", "◈", glassEnabled) { glassEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
+                    DashboardModuleRow(hazeState, "Glass surfaces", "Depth, blur and refraction", "◈", glassEnabled) { glassEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                     ModuleDivider()
-                    DashboardModuleRow("Motion engine", "Natural, responsive movement", "⌁", motionEnabled) { motionEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
+                    DashboardModuleRow(hazeState, "Motion engine", "Natural, responsive movement", "⌁", motionEnabled) { motionEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                     ModuleDivider()
-                    DashboardModuleRow("Winter ambience", "Seasonal light and atmosphere", "✳", winterEnabled) { winterEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
+                    DashboardModuleRow(hazeState, "Winter ambience", "Seasonal light and atmosphere", "✳", winterEnabled) { winterEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                 }
                 GlassCard(hazeState) {
                     Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("AMBIENT LIGHT", color = MutedText, fontSize = 9.sp, letterSpacing = 1.6.sp); Text("Set the atmosphere", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }; Text("${(intensity * 100).toInt()}%", color = Color(0xFFC9E5D8), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
@@ -198,21 +198,112 @@ private fun LiquidPlayground() {
 }
 
 @Composable
-private fun DashboardModuleRow(title: String, subtitle: String, symbol: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun DashboardModuleRow(hazeState: HazeState, title: String, subtitle: String, symbol: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.085f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) { Text(symbol, color = Color(0xFFB9DCCB), fontSize = 19.sp, fontWeight = FontWeight.Medium) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) { Text(title, color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.SemiBold); Text(subtitle, color = MutedText, fontSize = 10.sp) }
-        MiniGlassSwitch(checked, onCheckedChange)
+        MiniGlassSwitch(checked, hazeState, onCheckedChange)
     }
 }
 
 @Composable
-private fun MiniGlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    val progress by animateFloatAsState(if (checked) 1f else 0f, animationSpec = spring(dampingRatio = .68f, stiffness = 360f), label = "module toggle")
+private fun MiniGlassSwitch(
+    checked: Boolean,
+    hazeState: HazeState,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val progress by animateFloatAsState(
+        if (checked) 1f else 0f,
+        animationSpec = spring(dampingRatio = .62f, stiffness = 340f),
+        label = "module glass switch progress"
+    )
+    val thumbOffset by animateDpAsState(
+        if (checked) 19.dp else 3.dp,
+        animationSpec = spring(dampingRatio = .62f, stiffness = 340f),
+        label = "module glass thumb"
+    )
+    val lensScale by animateFloatAsState(
+        if (checked) 1f else .94f,
+        animationSpec = spring(dampingRatio = .48f, stiffness = 420f),
+        label = "module glass deformation"
+    )
+    val lightTransition = rememberInfiniteTransition(label = "module refracted light")
+    val lightPosition by lightTransition.animateFloat(
+        initialValue = .16f,
+        targetValue = .84f,
+        animationSpec = infiniteRepeatable(tween(2500), repeatMode = RepeatMode.Reverse),
+        label = "module glass light movement"
+    )
     val shape = RoundedCornerShape(50)
-    Box(Modifier.size(width = 43.dp, height = 25.dp).clip(shape).background(Color.White.copy(.06f)).border(1.dp, Color.White.copy(.13f), shape).clickable { onCheckedChange(!checked) }, contentAlignment = Alignment.CenterStart) {
-        Box(Modifier.padding(start = 3.dp).offset(x = 18.dp * progress).size(19.dp).background(Brush.linearGradient(if (checked) listOf(Color(0xFFBFE9D7), Color(0xFF7BBFA7)) else listOf(Color(0xFF8995A6), Color(0xFF657184))), CircleShape).border(1.dp, Color.White.copy(.22f), CircleShape))
+    val thumbShape = RoundedCornerShape(50)
+    val density = LocalDensity.current
+    val thumbWidthPx = with(density) { 21.dp.toPx() }
+    val thumbHeightPx = with(density) { 19.dp.toPx() }
+
+    Box(
+        Modifier.size(width = 43.dp, height = 25.dp)
+            .hazeEffect(
+                state = hazeState,
+                style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 22.dp, noiseFactor = 0f)
+            )
+            .clip(shape)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(
+                        Color(0xFF182A3A).copy(.38f + .12f * progress),
+                        Color.White.copy(.045f),
+                        Color(0xFF426B8E).copy(.14f + .12f * progress)
+                    )
+                ),
+                shape
+            )
+            .border(1.dp, Color.White.copy(if (checked) .27f else .15f), shape)
+            .clickable { onCheckedChange(!checked) }
+            .semantics { role = Role.Switch },
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(
+            Modifier.padding(start = 3.dp)
+                .offset(x = thumbOffset)
+                .size(width = 21.dp, height = 19.dp)
+                .graphicsLayer {
+                    scaleX = lensScale
+                    scaleY = 2f - lensScale
+                }
+                .hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 20.dp, noiseFactor = 0f)
+                )
+                .shadow(4.dp, thumbShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(.28f),
+                            Color(0xFFBBD8FF).copy(.19f),
+                            Color(0xFF789ED8).copy(.14f)
+                        )
+                    ),
+                    thumbShape
+                )
+                .border(1.dp, Color.White.copy(.24f), thumbShape)
+        ) {
+            Box(
+                Modifier.fillMaxSize()
+                    .clip(thumbShape)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFF9BCBFF).copy(.28f),
+                                Color.Transparent,
+                                IrisViolet.copy(.15f)
+                            ),
+                            center = Offset(thumbWidthPx * lightPosition, thumbHeightPx * (1f - lightPosition) * .55f),
+                            radius = thumbWidthPx * .8f
+                        )
+                    )
+            )
+        }
     }
 }
 
