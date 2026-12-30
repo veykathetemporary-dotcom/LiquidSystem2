@@ -204,12 +204,12 @@ private fun GlassSlider(
     onValueChange: (Float) -> Unit
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
-    val animatedValue by animateFloatAsState(value, tween(90), label = "slider value")
-    val thumbSize = 25.dp
+    val animatedValue by animateFloatAsState(value, tween(120), label = "liquid slider value")
+    val thumbSize = 34.dp
     val trackShape = RoundedCornerShape(50)
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxWidth().height(42.dp)
+        modifier = Modifier.fillMaxWidth().height(54.dp)
             .onSizeChanged { widthPx = max(1, it.width).toFloat() }
             .pointerInput(widthPx) {
                 detectTapGestures { point ->
@@ -226,41 +226,99 @@ private fun GlassSlider(
         val thumbX = (maxWidth - thumbSize) * animatedValue
         val fillWidth = maxWidth * animatedValue
 
-        // Real source-backed backdrop blur, clipped to a continuous capsule.
+        // Full frosted capsule: Haze samples the actual ambient layer behind it.
         Box(
-            Modifier.align(Alignment.Center).fillMaxWidth().height(14.dp)
+            Modifier.align(Alignment.Center).fillMaxWidth().height(30.dp)
                 .hazeEffect(
                     state = hazeState,
-                    style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 20.dp, noiseFactor = 0f)
+                    style = HazeStyle(
+                        backgroundColor = Color.Transparent,
+                        tint = null,
+                        blurRadius = 30.dp,
+                        noiseFactor = 0f
+                    )
                 )
-                .background(Color.White.copy(.075f), trackShape)
-                .border(1.dp, Color.White.copy(.25f), trackShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(.17f), Color.White.copy(.055f), Color.Black.copy(.10f))
+                    ),
+                    trackShape
+                )
+                .border(
+                    1.dp,
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(.42f), Color.White.copy(.12f))
+                    ),
+                    trackShape
+                )
         )
 
+        // Soft colored liquid glow, kept inside the capsule silhouette.
         Box(
-            Modifier.align(Alignment.CenterStart).width(fillWidth).height(10.dp)
+            Modifier.align(Alignment.CenterStart)
+                .offset(x = 2.dp)
+                .width((fillWidth - 4.dp).coerceAtLeast(0.dp))
+                .height(22.dp)
                 .clip(trackShape)
-                .background(Brush.horizontalGradient(listOf(LiquidBlue.copy(.42f), IrisViolet.copy(.38f))))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(LiquidBlue.copy(.34f), LiquidBlue.copy(.58f), IrisViolet.copy(.52f))
+                    )
+                )
+                .blur(8.dp)
         )
 
+        // Smooth inset fill with a bright upper edge and a deeper lower edge.
+        Box(
+            Modifier.align(Alignment.CenterStart)
+                .offset(x = 2.dp)
+                .width((fillWidth - 4.dp).coerceAtLeast(0.dp))
+                .height(20.dp)
+                .clip(trackShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF8FC5FF).copy(.72f), LiquidBlue.copy(.58f), IrisViolet.copy(.52f))
+                    )
+                )
+                .border(1.dp, Color.White.copy(.22f), trackShape)
+        )
+
+        // Floating glass lens with a crisp rim and a subtle specular highlight.
         Box(
             Modifier.align(Alignment.CenterStart).offset(x = thumbX)
                 .size(thumbSize)
                 .hazeEffect(
                     state = hazeState,
-                    style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 16.dp, noiseFactor = 0f)
+                    style = HazeStyle(
+                        backgroundColor = Color.Transparent,
+                        tint = null,
+                        blurRadius = 22.dp,
+                        noiseFactor = 0f
+                    )
                 )
-                .shadow(7.dp, CircleShape)
+                .shadow(10.dp, CircleShape)
                 .background(
-                    Brush.linearGradient(listOf(Color.White.copy(.90f), Color(0xFF9FC8FF).copy(.62f))),
+                    Brush.linearGradient(
+                        listOf(Color.White.copy(.96f), Color(0xFFDCEBFF).copy(.78f), Color(0xFF8DBBFF).copy(.48f))
+                    ),
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(.88f), CircleShape)
+                .border(
+                    1.2.dp,
+                    Brush.linearGradient(listOf(Color.White, Color.White.copy(.36f))),
+                    CircleShape
+                )
         ) {
             Box(
-                Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
-                    .size(width = 11.dp, height = 4.dp)
-                    .background(Color.White.copy(.9f), RoundedCornerShape(50))
+                Modifier.align(Alignment.TopCenter).padding(top = 5.dp)
+                    .size(width = 15.dp, height = 5.dp)
+                    .background(Color.White.copy(.88f), RoundedCornerShape(50))
+                    .blur(1.dp)
+            )
+            Box(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp)
+                    .size(width = 11.dp, height = 3.dp)
+                    .background(LiquidBlue.copy(.30f), RoundedCornerShape(50))
             )
         }
     }
