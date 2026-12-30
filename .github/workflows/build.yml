@@ -35,11 +35,12 @@ jobs:
         with:
           name: LiquidSystem-debug-apk
           path: app/build/outputs/apk/debug/LiquidSystem.apk
-      # Actions artifacts are ZIP-wrapped. Publish the APK itself as a Release asset.
-      - name: Publish direct debug APK
+      # Publish a debug APK only until a persistent signing key is configured.
+      - name: Publish direct debug APK (temporary signing)
+        if: ${{ env.LIQUID_SIGNING_CONFIGURED != 'true' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-debug-${{ github.run_number }}
+          tag_name: apk-${{ github.run_number }}
           name: Liquid System APK build ${{ github.run_number }}
           prerelease: true
           make_latest: false
@@ -48,12 +49,12 @@ jobs:
       - name: Prepare persistent signing key
         if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         run: |
-          echo "${{ secrets.LIQUID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/liquid-release.jks"
-          test -s "$RUNNER_TEMP/liquid-release.jks"
+          echo "${{ secrets.LIQUID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/liquid-release.p12"
+          test -s "$RUNNER_TEMP/liquid-release.p12"
       - name: Build signed update APK
         if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         env:
-          LIQUID_KEYSTORE_PATH: ${{ runner.temp }}/liquid-release.jks
+          LIQUID_KEYSTORE_PATH: ${{ runner.temp }}/liquid-release.p12
           LIQUID_KEYSTORE_PASSWORD: ${{ secrets.LIQUID_KEYSTORE_PASSWORD }}
           LIQUID_KEY_ALIAS: ${{ secrets.LIQUID_KEY_ALIAS }}
           LIQUID_KEY_PASSWORD: ${{ secrets.LIQUID_KEY_PASSWORD }}
@@ -67,13 +68,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: LiquidSystem-update-apk
-          path: app/build/outputs/apk/release/app-release.apk
-      - name: Publish direct update APK
+          path: app/build/outputs/apk/release/LiquidSystem.apk
+      # Once signing is configured, this signed APK becomes the primary Release download.
+      - name: Publish direct signed update APK
         if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: update-${{ github.run_number }}
-          name: Liquid System update ${{ github.run_number }}
+          tag_name: apk-${{ github.run_number }}
+          name: Liquid System APK build ${{ github.run_number }}
           prerelease: true
           make_latest: false
           files: app/build/outputs/apk/release/LiquidSystem.apk
