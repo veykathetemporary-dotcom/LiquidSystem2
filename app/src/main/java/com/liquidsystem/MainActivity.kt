@@ -202,7 +202,7 @@ private fun LiquidPlayground() {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("SUBTLE", color = MutedText.copy(.75f), fontSize = 8.sp, letterSpacing = 1.sp); Text("RADIANT", color = MutedText.copy(.75f), fontSize = 8.sp, letterSpacing = 1.sp) }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
-
+                }
             } else {
                 SystemUiScreen(hazeState, selectedSystemUiTab!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it })
             }
@@ -213,10 +213,10 @@ private fun LiquidPlayground() {
 @Composable
 private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit) {
     val tabs = listOf(
-        Triple("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
-        Triple("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
-        Triple("screenshots", "Screenshots", "Capture feedback and save motion", "▧"),
-        Triple("recording", "Screen recording", "Recording controls and transitions", "◉")
+        listOf("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
+        listOf("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
+        listOf("screenshots", "Screenshots", "Capture feedback and save motion", "▧"),
+        listOf("recording", "Screen recording", "Recording controls and transitions", "◉")
     )
     var animationStyle by remember(selectedTab) { mutableStateOf("Fluid") }
     var duration by remember(selectedTab) { mutableFloatStateOf(.55f) }
@@ -238,10 +238,10 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
             }
             tabs.forEach { item ->
                 GlassCard(hazeState) {
-                    Row(Modifier.fillMaxWidth().clickable { onSelectTab(item.first) }, verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF315B82).copy(.40f), Color(0xFF8065E8).copy(.19f)))).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) { Text(item.fourth, color = Color(0xFFD8E9FF), fontSize = 22.sp) }
+                    Row(Modifier.fillMaxWidth().clickable { onSelectTab(item[0]) }, verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF315B82).copy(.40f), Color(0xFF8065E8).copy(.19f)))).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) { Text(item[3], color = Color(0xFFD8E9FF), fontSize = 22.sp) }
                         Spacer(Modifier.width(13.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(item.second, color = SoftWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Text(item.third, color = MutedText, fontSize = 10.sp) }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(item[1], color = SoftWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Text(item[2], color = MutedText, fontSize = 10.sp) }
                         Text("›", color = Color(0xFFB9D8C9), fontSize = 25.sp)
                     }
                 }
