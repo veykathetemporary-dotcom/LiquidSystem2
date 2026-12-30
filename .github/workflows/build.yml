@@ -70,7 +70,6 @@ jobs:
         env:
           LIQUID_KEYSTORE_PATH: ${{ runner.temp }}/liquid-release.jks
           LIQUID_KEYSTORE_PASSWORD: ${{ secrets.LIQUID_KEYSTORE_PASSWORD }}
-          LIQUID_KEY_ALIAS: ${{ secrets.LIQUID_KEY_ALIAS }}
           LIQUID_KEY_PASSWORD: ${{ secrets.LIQUID_KEY_PASSWORD }}
           LIQUID_VERSION_CODE: ${{ github.run_number }}
           LIQUID_VERSION_NAME: 1.0.${{ github.run_number }}
