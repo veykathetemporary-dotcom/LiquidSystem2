@@ -221,14 +221,6 @@ private fun LiquidPlayground() {
                         Box(Modifier.clip(RoundedCornerShape(30.dp)).background(Color(0xFFD6BD88).copy(.12f)).border(1.dp, Color(0xFFD6BD88).copy(.25f), RoundedCornerShape(30.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) { Text("PREVIEW", color = Color(0xFFE5D1A8), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) { Text("MODULE CONTROLS", color = SoftWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.7.sp); Spacer(Modifier.weight(1f)); Text("03 COMPONENTS", color = MutedText, fontSize = 9.sp, letterSpacing = 1.sp) }
-                GlassCard(hazeState) {
-                    DashboardModuleRow(hazeState, "Glass surfaces", "Depth, blur and refraction", "◈", glassEnabled) { glassEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
-                    ModuleDivider()
-                    DashboardModuleRow(hazeState, "Motion engine", "Natural, responsive movement", "⌁", motionEnabled) { motionEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
-                    ModuleDivider()
-                    DashboardModuleRow(hazeState, "Winter ambience", "Seasonal light and atmosphere", "✳", winterEnabled) { winterEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
-                }
                 GlassCard(hazeState) {
                     Row(Modifier.fillMaxWidth().clickable { selectedSystemUiTab = "overview" }, verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF315B82).copy(.45f), Color(0xFF55447F).copy(.35f)))).border(1.dp, Color.White.copy(.13f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Tune, null, tint = Color(0xFFD8E9FF), modifier = Modifier.size(21.dp)) }
