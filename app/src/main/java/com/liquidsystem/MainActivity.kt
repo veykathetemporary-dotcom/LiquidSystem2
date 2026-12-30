@@ -255,7 +255,7 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
                 Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0xFF183B48), Color(0xFF1C2942), Color(0xFF302447)))).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(122.dp).background(Brush.radialGradient(listOf(Color(0xFF9BCBFF).copy(.23f), Color.Transparent)), CircleShape))
                     Box(Modifier.width(if (selectedTab == "nowbar") 210.dp else 150.dp).height(if (selectedTab == "nowbar") 64.dp else 88.dp).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(.10f)).border(1.dp, Color.White.copy(.24f), RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) { Text(current.second.uppercase(), color = Color(0xFFD8E9FF), fontSize = 8.sp, letterSpacing = 1.3.sp); Text("Liquid motion", color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) { Text(current[1].uppercase(), color = Color(0xFFD8E9FF), fontSize = 8.sp, letterSpacing = 1.3.sp); Text("Liquid motion", color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                     }
                     Text("CONCEPT PREVIEW", Modifier.align(Alignment.BottomStart).padding(12.dp), color = MutedText, fontSize = 8.sp, letterSpacing = 1.2.sp)
                 }
