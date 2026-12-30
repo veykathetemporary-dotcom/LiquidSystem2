@@ -1,0 +1,480 @@
+package com.liquidsystem.xposed
+
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Outline
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
+import android.os.PowerManager
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.annotation.RequiresApi
+import com.liquidsystem.nowbar.LiquidGlassRenderer
+import com.liquidsystem.nowbar.NowBarConfig
+import com.liquidsystem.nowbar.NowBarGeometry
+import com.liquidsystem.nowbar.Track
+import java.util.WeakHashMap
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * Re-dresses one of Samsung's Now Bar cards in liquid glass. Samsung's own text, artwork and
+ * buttons stay where they are and keep working. Every changed property is remembered and put
+ * back by [restore].
+ */
+@RequiresApi(33)
+internal class NowBarSkin(
+    val card: ViewGroup,
+    val name: String,
+    private var config: NowBarConfig,
+    private val wallpaper: () -> Wallpaper?,
+    private val covers: () -> Unit,
+    private val guard: (() -> Unit) -> Unit
+) : ViewTreeObserver.OnPreDrawListener {
+
+    private val density = card.resources.displayMetrics.density
+    private val renderer = LiquidGlassRenderer(density).also { it.config = config }
+    private val glass = GlassDrawable()
+    private var appliedWallpaper: Wallpaper? = null
+
+    private var background: Drawable? = card.background
+    private val clipToOutline = card.clipToOutline
+    private val unclipped = mutableListOf<Triple<ViewGroup, Boolean, Boolean>>()
+    private val clearedBackgrounds = WeakHashMap<View, Drawable>()
+    private val hiddenImages = WeakHashMap<View, Float>()
+    private val hiddenContent = WeakHashMap<View, Float>()
+
+    // Geometry: what Samsung asked for, and what we last set.
+    private var geometryActive = false
+    private var samsungWidth = 0
+    private var samsungHeight = 0
+    private var setWidth = 0
+    private var setHeight = 0
+    private var natural: Natural? = null
+    private var signature = 0
+    private var padding = Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
+    private var setPadding: Padding? = null
+    private var baseX = card.translationX
+    private var baseY = card.translationY
+    private var setX = Float.NaN
+    private var setY = Float.NaN
+    private val grownParents = WeakHashMap<View, Pair<Int, Int>>()
+
+    private var contentHidden = false
+    private var entrancePending = true
+    private var tickScheduled = false
+    private val tick = Runnable {
+        tickScheduled = false
+        card.invalidate()
+    }
+
+    private class Natural(
+        val centerOffset: Float,
+        val expanded: Boolean,
+        val needWidth: Float,
+        val needHeight: Float
+    )
+
+    private data class Padding(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+    fun attach() {
+        var parent = card.parent
+        var level = 0
+        while (parent is ViewGroup && level < 4) {
+            unclipped += Triple(parent, parent.clipChildren, parent.clipToPadding)
+            parent.clipChildren = false
+            parent.clipToPadding = false
+            parent = parent.parent
+            level++
+        }
+        card.background = glass
+        card.viewTreeObserver.addOnPreDrawListener(this)
+        card.invalidate()
+    }
+
+    fun update(next: NowBarConfig) {
+        config = next
+        renderer.config = next
+        if (!next.trackTransition && !next.dropletEntrance) renderer.cancelAnimations()
+        card.invalidate()
+    }
+
+    fun playEntrance() {
+        entrancePending = true
+        card.invalidate()
+    }
+
+    fun showTrack(track: Track) {
+        if (!card.isShown) return
+        renderer.showTrack(track, SystemClock.uptimeMillis())
+        card.invalidate()
+    }
+
+    fun hasText(text: String): Boolean = descendants(card).any { it is TextView && it.text?.toString() == text }
+
+    fun restore() {
+        card.removeCallbacks(tick)
+        card.viewTreeObserver.removeOnPreDrawListener(this)
+        renderer.cancelAnimations()
+        releaseGeometry()
+        hiddenContent.forEach { (view, alpha) ->
+            view.animate().cancel()
+            view.alpha = alpha
+        }
+        hiddenContent.clear()
+        hiddenImages.forEach { (view, alpha) -> view.alpha = alpha }
+        hiddenImages.clear()
+        clearedBackgrounds.forEach { (view, drawable) -> view.background = drawable }
+        clearedBackgrounds.clear()
+        if (card.background === glass) card.background = background
+        card.clipToOutline = clipToOutline
+        unclipped.forEach { (parent, children, toPadding) ->
+            parent.clipChildren = children
+            parent.clipToPadding = toPadding
+        }
+        unclipped.clear()
+        card.invalidate()
+    }
+
+    override fun onPreDraw(): Boolean {
+        var draw = true
+        guard { draw = frame() }
+        return draw
+    }
+
+    private fun frame(): Boolean {
+        if (!card.isShown || card.width == 0 || card.height == 0) return true
+        val now = SystemClock.uptimeMillis()
+        if (!renderer.isSized) renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
+        if (entrancePending) {
+            entrancePending = false
+            renderer.startEntrance(now)
+        }
+        if (card.background !== glass) {
+            // Samsung re-applied its own background; remember the new one and cover it again.
+            background = card.background
+            card.background = glass
+        }
+        refreshWallpaper()
+        covers()
+        hideSamsungBackdrops()
+
+        if (config.customGeometry) {
+            if (!applyGeometry(now)) return false
+        } else {
+            releaseGeometry()
+            renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
+        }
+        val moving = renderer.step(now)
+        if (config.customGeometry) resizeCard()
+        hideContent(renderer.showingTrack(now))
+
+        val playing = renderer.isPlaying(now)
+        card.clipToOutline = clipToOutline && !playing
+        if (moving) {
+            card.postInvalidateOnAnimation()
+        } else if (config.liquidMovement > 0f && !tickScheduled && isScreenOn()) {
+            // Idle liquid motion runs at about 30 frames a second to spare the battery.
+            tickScheduled = true
+            card.postDelayed(tick, 33)
+        }
+        return true
+    }
+
+    private fun refreshWallpaper() {
+        val current = wallpaper() ?: return
+        if (current === appliedWallpaper) return
+        renderer.setBackdrop(current.bitmap, current.screenWidth, current.screenHeight)
+        appliedWallpaper = current
+    }
+
+    /** Full-size backgrounds and pictures behind the content would hide the glass. */
+    private fun hideSamsungBackdrops() {
+        for (view in descendants(card, 2)) {
+            if (view.width < card.width * .9f || view.height < card.height * .9f) continue
+            view.background?.let {
+                clearedBackgrounds[view] = it
+                view.background = null
+            }
+            if (view is ImageView && view.alpha > 0f && view !in hiddenContent) {
+                hiddenImages[view] = view.alpha
+                view.alpha = 0f
+            }
+        }
+    }
+
+    private fun hideContent(hide: Boolean) {
+        if (hide) {
+            contentHidden = true
+            for (i in 0 until card.childCount) {
+                val child = card.getChildAt(i)
+                if (child !in hiddenContent) hiddenContent[child] = child.alpha
+                child.animate().cancel()
+                child.alpha = 0f
+            }
+        } else if (contentHidden) {
+            contentHidden = false
+            // The saved values stay until the fade back in ends, in case the next song starts first.
+            for ((child, alpha) in hiddenContent.entries.map { it.key to it.value }) {
+                child.animate().alpha(alpha).setDuration(180)
+                    .withEndAction { if (!contentHidden) hiddenContent.remove(child) }
+                    .start()
+            }
+        }
+    }
+
+    /** @return false to skip this frame while Samsung lays the card out at its own size. */
+    private fun applyGeometry(now: Long): Boolean {
+        val params = card.layoutParams ?: return true
+        val content = contentSignature()
+        if (!geometryActive) {
+            samsungWidth = params.width
+            samsungHeight = params.height
+            geometryActive = true
+            natural = null
+        } else if (natural != null) {
+            if (params.width != setWidth || params.height != setHeight) {
+                // Samsung asked for a new size (for example expanding the card).
+                samsungWidth = params.width
+                samsungHeight = params.height
+                natural = null
+                return false
+            }
+            if (content != signature) {
+                // The content changed: give Samsung's own layout one pass to show what it needs.
+                params.width = samsungWidth
+                params.height = samsungHeight
+                card.layoutParams = params
+                natural = null
+                return false
+            }
+        }
+        if (natural == null) {
+            if (card.isLayoutRequested) return true
+            natural = measureNatural()
+            signature = content
+            renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
+            setWidth = params.width
+            setHeight = params.height
+        }
+        val size = natural ?: return true
+        // Never smaller than the text and buttons need, unless the user's maximum forces it.
+        val width = max(
+            NowBarGeometry.targetWidth(config, size.expanded) * density,
+            min(size.needWidth, config.maxWidth * density)
+        )
+        val height = max(
+            NowBarGeometry.targetHeight(config, size.expanded) * density,
+            min(size.needHeight, config.maxHeight * density)
+        )
+        renderer.setSize(width, height, now)
+        return true
+    }
+
+    private fun resizeCard() {
+        val size = natural ?: return
+        val params = card.layoutParams ?: return
+        val width = renderer.layoutWidth.roundToInt()
+        val height = renderer.layoutHeight.roundToInt()
+        if (params.width != width || params.height != height) {
+            params.width = width
+            params.height = height
+            card.layoutParams = params
+        }
+        setWidth = width
+        setHeight = height
+        growParents(width, height)
+        applyPadding(size.expanded)
+        applyPosition(size)
+        scaleContent(min(1f, min(width / size.needWidth, height / size.needHeight)))
+    }
+
+    /** A parent with a fixed size would cut off (and ignore touches on) a larger card. */
+    private fun growParents(width: Int, height: Int) {
+        var parent = card.parent
+        var level = 0
+        while (parent is ViewGroup && level < 2) {
+            val params = parent.layoutParams
+            if (params != null) {
+                val wider = params.width in 1 until width
+                val taller = params.height in 1 until height
+                if (wider || taller) {
+                    if (parent !in grownParents) grownParents[parent] = params.width to params.height
+                    if (wider) params.width = width
+                    if (taller) params.height = height
+                    parent.layoutParams = params
+                }
+            }
+            parent = parent.parent
+            level++
+        }
+    }
+
+    private fun applyPadding(expanded: Boolean) {
+        val current = Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
+        if (current != setPadding) padding = current
+        val extra = (config.contentPadding * density).roundToInt()
+        val spacing = if (expanded) (config.expandedSpacing * density / 2f).roundToInt() else 0
+        val wanted = Padding(padding.left + extra, padding.top + extra + spacing, padding.right + extra, padding.bottom + extra + spacing)
+        if (current != wanted) card.setPadding(wanted.left, wanted.top, wanted.right, wanted.bottom)
+        setPadding = wanted
+    }
+
+    private fun applyPosition(size: Natural) {
+        if (card.translationX != setX) baseX = card.translationX
+        if (card.translationY != setY) baseY = card.translationY
+        // Keep the card centred where Samsung had it while its width changes.
+        val parent = card.parent as? View
+        val recentre = if (parent == null) 0f else size.centerOffset - (card.left + card.width / 2f - parent.width / 2f)
+        val x = baseX + config.offsetX * density + if (abs(recentre) > .5f) recentre else 0f
+        val y = baseY + config.offsetY * density
+        if (card.translationX != x) card.translationX = x
+        if (card.translationY != y) card.translationY = y
+        setX = x
+        setY = y
+    }
+
+    private fun scaleContent(factor: Float) {
+        for (i in 0 until card.childCount) {
+            val child = card.getChildAt(i)
+            val scale = factor.coerceIn(.3f, 1f)
+            if (child.scaleX != scale) child.scaleX = scale
+            if (child.scaleY != scale) child.scaleY = scale
+        }
+    }
+
+    private fun releaseGeometry() {
+        if (!geometryActive) return
+        geometryActive = false
+        natural = null
+        card.layoutParams?.let {
+            it.width = samsungWidth
+            it.height = samsungHeight
+            card.layoutParams = it
+        }
+        if (setPadding != null) {
+            card.setPadding(padding.left, padding.top, padding.right, padding.bottom)
+            setPadding = null
+        }
+        if (!setX.isNaN()) card.translationX = baseX
+        if (!setY.isNaN()) card.translationY = baseY
+        setX = Float.NaN
+        setY = Float.NaN
+        scaleContent(1f)
+        grownParents.forEach { (view, size) ->
+            view.layoutParams?.let {
+                it.width = size.first
+                it.height = size.second
+                view.layoutParams = it
+            }
+        }
+        grownParents.clear()
+    }
+
+    /**
+     * How much room the visible text, icons and buttons need: the widest row and the tallest
+     * column, ignoring the empty space Samsung's layout spreads between them.
+     */
+    private fun measureNatural(): Natural {
+        val cardAt = IntArray(2).also { card.getLocationInWindow(it) }
+        val at = IntArray(2)
+        val boxes = mutableListOf<RectF>()
+        for (view in descendants(card)) {
+            if (view is ViewGroup || !view.isShown || view.width == 0 || view.height == 0) continue
+            if (view.width >= card.width * .9f && view.height >= card.height * .9f) continue
+            view.getLocationInWindow(at)
+            val x = (at[0] - cardAt[0]).toFloat()
+            val y = (at[1] - cardAt[1]).toFloat()
+            boxes += RectF(x, y, x + intrinsicWidth(view), y + view.height)
+        }
+        var row = 0f
+        var column = 0f
+        for (box in boxes) {
+            var wide = 0f
+            var tall = 0f
+            for (other in boxes) {
+                if (box.centerY() >= other.top && box.centerY() < other.bottom) wide += other.width()
+                if (box.centerX() >= other.left && box.centerX() < other.right) tall += other.height()
+            }
+            row = max(row, wide)
+            column = max(column, tall)
+        }
+        val own = if (setPadding != null) padding
+        else Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
+        val extra = (12f + 2f * config.contentPadding) * density
+        val needWidth = if (boxes.isEmpty()) 1f else row + own.left + own.right + extra
+        val needHeight = if (boxes.isEmpty()) 1f else column + own.top + own.bottom + extra
+        val parent = card.parent as? View
+        val centerOffset = if (parent == null) 0f else card.left + card.width / 2f - parent.width / 2f
+        return Natural(centerOffset, card.height > 110f * density, max(1f, needWidth), max(1f, needHeight))
+    }
+
+    /** Stretched text and progress bars can be narrower than they are laid out now. */
+    private fun intrinsicWidth(view: View): Float = when (view) {
+        is Button -> view.width.toFloat()
+        is TextView -> min(
+            view.width.toFloat(),
+            view.paint.measureText(view.text?.toString().orEmpty()) + view.compoundPaddingLeft + view.compoundPaddingRight
+        )
+        is ProgressBar -> min(view.width.toFloat(), 96f * density)
+        else -> view.width.toFloat()
+    }
+
+    private fun contentSignature(): Int =
+        descendants(card).fold(1) { hash, view -> 31 * hash + view.visibility + 17 * System.identityHashCode(view) }
+
+    private fun isScreenOn() =
+        card.context.getSystemService(PowerManager::class.java)?.isInteractive == true
+
+    private fun descendants(root: ViewGroup, depth: Int = 8): Sequence<View> = sequence {
+        for (i in 0 until root.childCount) {
+            val child = root.getChildAt(i)
+            yield(child)
+            if (child is ViewGroup && depth > 1) yieldAll(descendants(child, depth - 1))
+        }
+    }
+
+    private inner class GlassDrawable : Drawable() {
+        private val location = IntArray(2)
+        private val fallback = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(150, 40, 52, 76) }
+
+        override fun draw(canvas: Canvas) {
+            val area = bounds
+            val radius = NowBarGeometry.corner(config.cornerRadius * density, area.width().toFloat(), area.height().toFloat())
+            if (!canvas.isHardwareAccelerated) {
+                // Screenshots of the view drawn in software cannot run shaders.
+                canvas.drawRoundRect(area.left.toFloat(), area.top.toFloat(), area.right.toFloat(), area.bottom.toFloat(), radius, radius, fallback)
+                return
+            }
+            guard {
+                card.getLocationOnScreen(location)
+                renderer.draw(
+                    canvas, area.exactCenterX(), area.exactCenterY(),
+                    location[0].toFloat(), location[1].toFloat(), SystemClock.uptimeMillis()
+                )
+            }
+        }
+
+        override fun getOutline(outline: Outline) {
+            val radius = NowBarGeometry.corner(config.cornerRadius * density, bounds.width().toFloat(), bounds.height().toFloat())
+            outline.setRoundRect(bounds, radius)
+        }
+
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+}

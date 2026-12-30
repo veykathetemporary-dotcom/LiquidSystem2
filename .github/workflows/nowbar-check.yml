@@ -1,0 +1,65 @@
+# Builds the Now Bar branch, runs its tests on an emulator and saves pictures of the result
+# to the now-bar-previews branch. It publishes no APK and uses no signing secrets.
+name: Check Now Bar
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ liquid-now-bar ]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build and unit test
+        run: |
+          set -o pipefail
+          mkdir -p report
+          gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee report/build.log
+      - name: Enable hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/emulator-check.sh
+      - name: Explain failures
+        if: failure()
+        run: |
+          grep -hE "^e: |^> |FAILED|What went wrong|Exception|Error in |^[0-9]+\) " report/*.log 2>/dev/null | head -40 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
+      - name: Save pictures and logs
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git clone -q --depth 1 -b now-bar-previews "$url" previews 2>/dev/null || { git init -q -b now-bar-previews previews; git -C previews remote add origin "$url"; }
+          rm -rf previews/latest
+          mkdir -p previews/latest
+          cp -r report/. previews/latest/
+          git -C previews config user.name "github-actions[bot]"
+          git -C previews config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C previews add -A
+          git -C previews commit -qm "Now Bar check ${GITHUB_RUN_NUMBER} for ${GITHUB_SHA::7}" || exit 0
+          git -C previews push -q origin now-bar-previews

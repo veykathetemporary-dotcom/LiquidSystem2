@@ -31,7 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -301,6 +301,10 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
         SettingsScreen(hazeState, settings, onSettingsChange, selectedSettingsCategory, onSettingsCategoryChange, onBack)
         return
     }
+    if (selectedTab == "nowbar") {
+        NowBarScreen(hazeState, settings, { onSelectTab("overview") }, onSliderLensPosition, onSliderMotion)
+        return
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 34.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(14.dp)).clickable { if (selectedTab == "overview") onBack() else onSelectTab("overview") }, contentAlignment = Alignment.Center) { Text("‹", color = SoftWhite, fontSize = 27.sp) }
@@ -333,28 +337,18 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0xFF183B48), Color(0xFF1C2942), Color(0xFF302447)))).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(122.dp).background(Brush.radialGradient(listOf(Color(0xFF9BCBFF).copy(.23f), Color.Transparent)), CircleShape))
-                    Box(Modifier.width(if (selectedTab == "nowbar") 210.dp else 150.dp).height(if (selectedTab == "nowbar") 64.dp else 88.dp).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(.10f)).border(1.dp, Color.White.copy(.24f), RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.width(150.dp).height(88.dp).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(.10f)).border(1.dp, Color.White.copy(.24f), RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) { Text(current[1].uppercase(), color = Color(0xFFD8E9FF), fontSize = 8.sp, letterSpacing = 1.3.sp); Text("Liquid motion", color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                     }
                     Text("CONCEPT PREVIEW", Modifier.align(Alignment.BottomStart).padding(12.dp), color = MutedText, fontSize = 8.sp, letterSpacing = 1.2.sp)
                 }
             }
-            GlassCard(hazeState) {
-                Text("ANIMATION STYLE", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
-                    listOf("Fluid", "Spring", "Smooth").forEach { style ->
-                        val active = animationStyle == style
-                        Box(Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(if (active) Color(0xFF4779A8).copy(.30f) else Color.White.copy(.045f)).border(1.dp, if (active) Color(0xFF9BCBFF).copy(.35f) else Color.White.copy(.09f), RoundedCornerShape(13.dp)).clickable { animationStyle = style }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) { Text(style, color = if (active) SoftWhite else MutedText, fontSize = 10.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal) }
-                    }
-                }
-                Spacer(Modifier.height(19.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) { Text("Duration", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Spacer(Modifier.weight(1f)); Text("${(duration * 1000).toInt()} ms", color = Color(0xFFB9D8C9), fontSize = 11.sp) }
-                GlassSlider(value = ((duration - .15f) / .85f).coerceIn(0f, 1f), hazeState = hazeState, onLensPosition = onSliderLensPosition, onMotion = onSliderMotion, onValueChange = { duration = .15f + it * .85f })
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) { Text("Motion intensity", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Spacer(Modifier.weight(1f)); Text("${(intensity * 100).toInt()}%", color = Color(0xFFB9D8C9), fontSize = 11.sp) }
-                GlassSlider(value = intensity, hazeState = hazeState, onLensPosition = onSliderLensPosition, onMotion = onSliderMotion, onValueChange = { intensity = it })
-            }
+            AnimationStyleCard(
+                hazeState, animationStyle, { animationStyle = it },
+                duration * 1000f, { duration = it / 1000f },
+                "Motion intensity", intensity, { intensity = it },
+                onSliderLensPosition, onSliderMotion
+            )
             GlassCard(hazeState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("MORE CONTROL", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp); Text("Fine-tune the feel", color = SoftWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Text("Additional animation options can live here.", color = MutedText, fontSize = 10.sp) }
@@ -362,6 +356,37 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun AnimationStyleCard(
+    hazeState: HazeState,
+    animationStyle: String,
+    onStyle: (String) -> Unit,
+    durationMs: Float,
+    onDurationMs: (Float) -> Unit,
+    intensityTitle: String,
+    intensity: Float,
+    onIntensity: (Float) -> Unit,
+    onSliderLensPosition: (Offset) -> Unit,
+    onSliderMotion: (Float, Float) -> Unit
+) {
+    GlassCard(hazeState) {
+        Text("ANIMATION STYLE", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+            listOf("Fluid", "Spring", "Smooth").forEach { style ->
+                val active = animationStyle == style
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(if (active) Color(0xFF4779A8).copy(.30f) else Color.White.copy(.045f)).border(1.dp, if (active) Color(0xFF9BCBFF).copy(.35f) else Color.White.copy(.09f), RoundedCornerShape(13.dp)).clickable { onStyle(style) }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) { Text(style, color = if (active) SoftWhite else MutedText, fontSize = 10.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal) }
+            }
+        }
+        Spacer(Modifier.height(19.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) { Text("Duration", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Spacer(Modifier.weight(1f)); Text("${durationMs.toInt()} ms", color = Color(0xFFB9D8C9), fontSize = 11.sp) }
+        GlassSlider(value = ((durationMs - 150f) / 850f).coerceIn(0f, 1f), hazeState = hazeState, onLensPosition = onSliderLensPosition, onMotion = onSliderMotion, onValueChange = { onDurationMs(150f + it * 850f) })
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) { Text(intensityTitle, color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Spacer(Modifier.weight(1f)); Text("${(intensity * 100).toInt()}%", color = Color(0xFFB9D8C9), fontSize = 11.sp) }
+        GlassSlider(value = intensity, hazeState = hazeState, onLensPosition = onSliderLensPosition, onMotion = onSliderMotion, onValueChange = onIntensity)
     }
 }
 
@@ -605,6 +630,10 @@ internal fun GlassSlider(
     var lastDragX by remember { mutableFloatStateOf(0f) }
     var lastDragTime by remember { mutableLongStateOf(0L) }
     var dragDirection by remember { mutableFloatStateOf(0f) }
+    // The gesture handlers below outlive recompositions, so they must read the newest callbacks.
+    // Without this, moving one slider could write back older values of the other settings.
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    val currentOnMotion by rememberUpdatedState(onMotion)
     val animatedValue by animateFloatAsState(
         value,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f),
@@ -647,30 +676,30 @@ internal fun GlassSlider(
                 val halfThumbPx = thumbWidth.toPx() / 2f
                 val travelPx = (widthPx - thumbWidth.toPx()).coerceAtLeast(1f)
                 detectTapGestures { point ->
-                    onValueChange(((point.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
+                    currentOnValueChange(((point.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
                 }
             }
             .pointerInput(widthPx) {
                 val halfThumbPx = thumbWidth.toPx() / 2f
                 val travelPx = (widthPx - thumbWidth.toPx()).coerceAtLeast(1f)
-                detectDragGestures(
+                detectHorizontalDragGestures(
                     onDragStart = { start ->
                         isDragging = true
                         lastDragX = start.x
                         lastDragTime = android.os.SystemClock.uptimeMillis()
                         squishAmount = 0f
                         dragDirection = 0f
-                        onMotion(0f, 0f)
+                        currentOnMotion(0f, 0f)
                     },
                     onDragEnd = {
                         isDragging = false
                         squishAmount = 0f
-                        onMotion(0f, 0f)
+                        currentOnMotion(0f, 0f)
                     },
                     onDragCancel = {
                         isDragging = false
                         squishAmount = 0f
-                        onMotion(0f, 0f)
+                        currentOnMotion(0f, 0f)
                     }
                 ) { change, _ ->
                     change.consume()
@@ -681,10 +710,10 @@ internal fun GlassSlider(
                     val pixelsPerMillisecond = abs(signedVelocity)
                     dragDirection = if (signedVelocity == 0f) dragDirection else kotlin.math.sign(signedVelocity)
                     squishAmount = (pixelsPerMillisecond / 3.8f).coerceIn(0f, 0.65f)
-                    onMotion(signedVelocity / 2.2f, squishAmount)
+                    currentOnMotion(signedVelocity / 2.2f, squishAmount)
                     lastDragX = change.position.x
                     lastDragTime = now
-                    onValueChange(((change.position.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
+                    currentOnValueChange(((change.position.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
                 }
             }
     ) {

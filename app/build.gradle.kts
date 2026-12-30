@@ -14,6 +14,7 @@ android {
         targetSdk = 35
         versionCode = providers.environmentVariable("LIQUID_VERSION_CODE").orNull?.toIntOrNull() ?: 2
         versionName = providers.environmentVariable("LIQUID_VERSION_NAME").orNull ?: "1.0.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -69,4 +70,10 @@ dependencies {
     compileOnly("io.github.libxposed:api:102.0.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2025.02.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

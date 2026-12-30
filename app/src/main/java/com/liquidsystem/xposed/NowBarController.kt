@@ -1,0 +1,238 @@
+package com.liquidsystem.xposed
+
+import android.app.WallpaperColors
+import android.app.WallpaperManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import androidx.annotation.RequiresApi
+import com.liquidsystem.nowbar.Mark
+import com.liquidsystem.nowbar.Marks
+import com.liquidsystem.nowbar.NowBarConfig
+import com.liquidsystem.nowbar.NowBarKeys
+import com.liquidsystem.nowbar.Track
+import java.util.WeakHashMap
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.concurrent.thread
+
+/**
+ * Runs inside System UI. It waits for Samsung's Now Bar views to appear and dresses the cards in
+ * liquid glass while the user has that turned on.
+ *
+ * Safety: nothing is changed unless enabled; three internal errors or a System UI crash loop
+ * switch it off; and the [NowBarKeys.OFF] setting turns it off from outside.
+ */
+@RequiresApi(33)
+internal class NowBarController(private val log: (priority: Int, message: String, error: Throwable?) -> Unit) {
+    private val main = Handler(Looper.getMainLooper())
+    private var context: Context? = null
+    private var config = NowBarConfig()
+    private var switchedOff = false
+    private var errors = 0
+    private var startChecked = false
+
+    private val classNames = ConcurrentHashMap<Class<*>, String>()
+    private val cards = WeakHashMap<ViewGroup, String>()
+    private val skins = WeakHashMap<ViewGroup, NowBarSkin>()
+    private val listened = WeakHashMap<View, Boolean>()
+    private val gradients = WeakHashMap<View, String>()
+    private val gradientAlpha = WeakHashMap<View, Float>()
+    private val seen = sortedSetOf<String>()
+
+    private var wallpaper: Wallpaper? = null
+    private var tracks: TrackWatcher? = null
+    private val logos = HashMap<String, Mark>()
+
+    private val active get() = config.enabled && !switchedOff && errors < 3
+
+    fun onViewAttached(view: View) {
+        if (Looper.myLooper() != Looper.getMainLooper()) return
+        if (context == null) guard { start(view.context) }
+        val name = classNames.getOrPut(view.javaClass) { nowBarName(view.javaClass) }
+        if (name.isEmpty()) return
+        guard { onNowBarView(view, name) }
+    }
+
+    /** The first class in the view's family whose name mentions NowBar, or "" for none. */
+    private fun nowBarName(type: Class<*>): String {
+        var current: Class<*>? = type
+        while (current != null && !current.name.startsWith("android.")) {
+            if (current.name.contains("NowBar")) return current.name.substringAfterLast('.')
+            current = current.superclass
+        }
+        return ""
+    }
+
+    private fun start(anyContext: Context) {
+        val app = anyContext.applicationContext ?: anyContext
+        context = app
+        val observer = object : ContentObserver(main) {
+            override fun onChange(selfChange: Boolean) = guard { reload() }
+        }
+        val resolver = app.contentResolver
+        resolver.registerContentObserver(Settings.Global.getUriFor(NowBarKeys.CONFIG), false, observer)
+        resolver.registerContentObserver(Settings.Global.getUriFor(NowBarKeys.OFF), false, observer)
+        app.registerReceiver(object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) =
+                guard { skins.values.toList().forEach { it.playEntrance() } }
+        }, IntentFilter(Intent.ACTION_SCREEN_ON))
+        WallpaperManager.getInstance(app).addOnColorsChangedListener(
+            { _: WallpaperColors?, _: Int -> if (active) refreshWallpaper() },
+            main
+        )
+        reload()
+    }
+
+    private fun onNowBarView(view: View, name: String) {
+        if (seen.add(name)) put(NowBarKeys.SEEN, seen.joinToString(","))
+        when {
+            name.contains("Gradient") -> gradients[view] = name
+            view is ViewGroup && name.contains("Card") && !name.contains("Stack") -> {
+                cards[view] = name
+                if (listened.put(view, true) == null) {
+                    view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                        override fun onViewAttachedToWindow(v: View) = Unit
+                        override fun onViewDetachedFromWindow(v: View) = guard { skins.remove(view)?.restore() }
+                    })
+                }
+                // Change it after the current attach pass, not in the middle of it.
+                view.post { guard { dress(view) } }
+            }
+        }
+        report()
+    }
+
+    private fun dress(card: ViewGroup) {
+        if (!active || !card.isAttachedToWindow || skins.containsKey(card)) return
+        if (!startChecked && !passesCrashLoopCheck()) return
+        val skin = NowBarSkin(card, cards[card] ?: return, config, { wallpaper }, ::suppressGradients) { guard(it) }
+        skins[card] = skin
+        skin.attach()
+        report()
+    }
+
+    private fun reload() {
+        val app = context ?: return
+        config = NowBarConfig.decode(Settings.Global.getString(app.contentResolver, NowBarKeys.CONFIG))
+        val off = Settings.Global.getString(app.contentResolver, NowBarKeys.OFF)
+        switchedOff = !off.isNullOrEmpty() && off != "0"
+        if (active) {
+            if (wallpaper == null) refreshWallpaper()
+            if (tracks == null) {
+                tracks = TrackWatcher(app, main) { packageName, title -> guard { onTrack(packageName, title) } }
+                    .also { it.start() }
+            }
+            cards.keys.toList().forEach { card -> skins[card]?.update(config) ?: dress(card) }
+        } else {
+            removeAll()
+        }
+        report()
+    }
+
+    private fun removeAll() {
+        skins.values.toList().forEach { runCatching { it.restore() } }
+        skins.clear()
+        gradientAlpha.forEach { (view, alpha) -> view.alpha = alpha }
+        gradientAlpha.clear()
+        runCatching { tracks?.stop() }
+        tracks = null
+    }
+
+    /** Samsung's colour wash would sit on top of the glass. */
+    private fun suppressGradients() {
+        for (view in gradients.keys) {
+            if (view.alpha == 0f) continue
+            gradientAlpha[view] = view.alpha
+            view.alpha = 0f
+        }
+    }
+
+    private fun refreshWallpaper() {
+        val app = context ?: return
+        thread(name = "liquid-wallpaper") {
+            val loaded = runCatching { loadWallpaper(app) }.getOrNull() ?: return@thread
+            main.post {
+                wallpaper = loaded
+                skins.keys.forEach { it.invalidate() }
+            }
+        }
+    }
+
+    private fun onTrack(packageName: String, title: String) {
+        val app = context ?: return
+        if (!active || !config.trackTransition || skins.isEmpty()) return
+        val logo = logos.getOrPut(packageName) {
+            runCatching { Marks.logo(app.packageManager.getApplicationIcon(packageName)) }
+                .getOrElse { Marks.title("♪") }
+        }
+        val track = Track("$packageName|$title", logo, Marks.title(title))
+        val media = skins.values.filter { it.name.contains("Media") }
+        media.ifEmpty { skins.values.filter { it.hasText(title) } }.forEach { it.showTrack(track) }
+    }
+
+    /**
+     * Four System UI starts with the glass on within three minutes looks like a crash loop, so
+     * the integration turns itself off until the user turns it on again.
+     */
+    private fun passesCrashLoopCheck(): Boolean {
+        startChecked = true
+        val app = context ?: return false
+        val now = System.currentTimeMillis()
+        val recent = Settings.Global.getString(app.contentResolver, NowBarKeys.STARTS).orEmpty()
+            .split(',').mapNotNull { it.toLongOrNull() }.filter { now - it in 0..180_000 } + now
+        put(NowBarKeys.STARTS, recent.joinToString(","))
+        if (recent.size >= 4) {
+            switchedOff = true
+            put(NowBarKeys.OFF, "crash-loop")
+            report()
+            return false
+        }
+        main.postDelayed({ put(NowBarKeys.STARTS, "") }, 90_000)
+        return true
+    }
+
+    private fun report() {
+        val (state, detail) = when {
+            errors >= 3 -> "error" to "Turned itself off after repeated errors"
+            switchedOff -> "off" to "Emergency off switch is set"
+            !config.enabled -> "off" to "Turned off in the app"
+            skins.isNotEmpty() -> "active" to skins.values.map { it.name }.distinct().joinToString()
+            else -> "loaded" to "No Now Bar card seen yet"
+        }
+        val line = "$state|$detail"
+        if (line == lastReport) return
+        lastReport = line
+        put(NowBarKeys.STATUS, "${System.currentTimeMillis()}|$line")
+    }
+
+    private var lastReport = ""
+
+    private fun put(key: String, value: String) {
+        val app = context ?: return
+        runCatching { Settings.Global.putString(app.contentResolver, key, value) }
+            .onFailure { log(Log.WARN, "Could not write $key", it) }
+    }
+
+    fun guard(block: () -> Unit) {
+        try {
+            block()
+        } catch (error: Throwable) {
+            errors++
+            log(Log.ERROR, "Now Bar integration error $errors", error)
+            if (errors == 3) {
+                main.post {
+                    runCatching { removeAll() }
+                    runCatching { report() }
+                }
+            }
+        }
+    }
+}

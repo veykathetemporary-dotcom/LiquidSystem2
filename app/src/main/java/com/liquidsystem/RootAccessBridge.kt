@@ -1,5 +1,6 @@
 package com.liquidsystem
 
+import com.liquidsystem.nowbar.NowBarKeys
 import java.util.concurrent.TimeUnit
 
 /**
@@ -16,6 +17,40 @@ internal data class RootVerificationResult(
 )
 
 internal object RootAccessBridge {
+    // Narrow Now Bar operations. The only value placed into a command is Base64 text.
+    fun publishNowBarConfig(encoded: String): Boolean {
+        if (!encoded.matches(Regex("[A-Za-z0-9+/=]+"))) return false
+        return run("settings put global ${NowBarKeys.CONFIG} $encoded")
+    }
+
+    fun allowNowBarIntegration(): Boolean =
+        run("settings delete global ${NowBarKeys.OFF} && settings delete global ${NowBarKeys.STARTS}")
+
+    fun restoreSamsungNowBar(): Boolean = run("settings put global ${NowBarKeys.OFF} user")
+
+    fun restartSystemUi(): Boolean =
+        run("settings delete global ${NowBarKeys.STARTS}; kill $(pidof ${NowBarKeys.SYSTEM_UI})")
+
+    private fun run(command: String): Boolean {
+        val process = try {
+            ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
+        } catch (error: Exception) {
+            return false
+        }
+        return try {
+            if (!process.waitFor(15, TimeUnit.SECONDS)) {
+                process.destroyForcibly()
+                false
+            } else {
+                process.inputStream.close()
+                process.exitValue() == 0
+            }
+        } catch (error: Exception) {
+            process.destroyForcibly()
+            false
+        }
+    }
+
     fun verifyAccess(): RootVerificationResult {
         val process = try {
             ProcessBuilder("su", "-c", "id -u")
