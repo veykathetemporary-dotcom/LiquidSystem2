@@ -118,7 +118,7 @@ private fun LiquidPlayground() {
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderVelocity by remember { mutableFloatStateOf(0f) }
     var sliderWrinkle by remember { mutableFloatStateOf(0f) }
-    val snowAnchors = remember { mutableStateListOf<CardSnowAnchor?>(null, null) }
+    val snowAnchors = remember { mutableStateListOf<SnowSurface?>(null, null) }
     val distortionShader = remember {
         if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null
     }
@@ -198,7 +198,7 @@ private fun LiquidPlayground() {
                     Text("Liquid glass, wrapped in a quiet Christmas night.", color = MutedText, fontSize = 14.sp)
                 }
 
-                GlassCard(hazeState, onBounds = { snowHitboxes[0] = it }) {
+                GlassCard(hazeState, onBounds = { snowAnchors[0] = it }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Liquid surface", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -227,7 +227,7 @@ private fun LiquidPlayground() {
                     Text("${(intensity * 100).toInt()}%", color = GlassHighlight, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
 
-                GlassCard(hazeState, onBounds = { snowHitboxes[1] = it }) {
+                GlassCard(hazeState, onBounds = { snowAnchors[1] = it }) {
                     Text("WINTER COMPONENTS", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -249,7 +249,7 @@ private fun LiquidPlayground() {
                 Spacer(Modifier.weight(1f))
                 Text("LIQUID SYSTEM  /  WINTER 01", color = MutedText.copy(alpha = .7f), fontSize = 10.sp, letterSpacing = 1.3.sp)
             }
-            ChristmasSnowCaps(snowHitboxes.filterNotNull(), Modifier.fillMaxSize())
+            ChristmasSnowCaps(snowAnchors.filterNotNull(), Modifier.fillMaxSize())
         }
     }
 }
@@ -594,7 +594,7 @@ private fun GlassCard(
 
 @Composable
 private fun ChristmasSnowCaps(
-    anchors: List<CardSnowAnchor>,
+    anchors: List<SnowSurface>,
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
