@@ -34,7 +34,6 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
@@ -61,7 +60,7 @@ class MainActivity : ComponentActivity() {
 private fun LiquidPlayground() {
     var enabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
-    val hazeState = rememberHazeState()
+    val hazeState = remember { HazeState() }
 
     MaterialTheme {
         Box(
@@ -130,7 +129,7 @@ private fun LiquidPlayground() {
                     Text("${(intensity * 100).toInt()}%", color = GlassHighlight, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
 
-                GlassCard {
+                GlassCard(hazeState) {
                     Text("COMPONENT STUDY", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -171,7 +170,7 @@ private fun GlassSwitch(
         modifier = Modifier.size(width = 62.dp, height = 36.dp)
             .hazeEffect(
                 state = hazeState,
-                style = HazeStyle(backgroundColor = Color.Transparent, blurRadius = 24.dp, noiseFactor = 0f)
+                style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 24.dp, noiseFactor = 0f)
             )
             .semantics { role = Role.Switch }
             .clickable { onCheckedChange(!checked) }
@@ -232,7 +231,7 @@ private fun GlassSlider(
             Modifier.align(Alignment.Center).fillMaxWidth().height(14.dp)
                 .hazeEffect(
                     state = hazeState,
-                    style = HazeStyle(backgroundColor = Color.Transparent, blurRadius = 20.dp, noiseFactor = 0f)
+                    style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 20.dp, noiseFactor = 0f)
                 )
                 .background(Color.White.copy(.075f), trackShape)
                 .border(1.dp, Color.White.copy(.25f), trackShape)
@@ -249,7 +248,7 @@ private fun GlassSlider(
                 .size(thumbSize)
                 .hazeEffect(
                     state = hazeState,
-                    style = HazeStyle(backgroundColor = Color.Transparent, blurRadius = 16.dp, noiseFactor = 0f)
+                    style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 16.dp, noiseFactor = 0f)
                 )
                 .shadow(7.dp, CircleShape)
                 .background(
@@ -276,7 +275,7 @@ private fun GlassCard(
         modifier = Modifier.fillMaxWidth()
             .hazeEffect(
                 state = hazeState,
-                style = HazeStyle(backgroundColor = Color.Transparent, blurRadius = 28.dp, noiseFactor = 0f)
+                style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 28.dp, noiseFactor = 0f)
             )
             .background(Color.White.copy(alpha = .065f), shape)
             .border(
