@@ -120,10 +120,11 @@ private fun LiquidPlayground() {
         animationSpec = infiniteRepeatable(tween(4200), repeatMode = RepeatMode.Restart),
         label = "refractive wave phase"
     )
+    val currentDistortionTime = distortionTime
     SideEffect {
         distortionShader?.setFloatUniform("switchCenter", switchLensCenter.x, switchLensCenter.y)
         distortionShader?.setFloatUniform("sliderCenter", sliderLensCenter.x, sliderLensCenter.y)
-        distortionShader?.setFloatUniform("time", distortionTime)
+        distortionShader?.setFloatUniform("time", currentDistortionTime)
         distortionShader?.setFloatUniform("strength", 17f)
         distortionShader?.setFloatUniform("radius", 104f)
     }
@@ -136,8 +137,8 @@ private fun LiquidPlayground() {
             Box(
                 Modifier.fillMaxSize()
                     .background(Brush.linearGradient(listOf(Void, Color(0xFF10172A), Color(0xFF090B13))))
-                    .graphicsLayer { distortionEffect?.let { renderEffect = it } }
                     .hazeSource(hazeState)
+                    .graphicsLayer { distortionEffect?.let { renderEffect = it } }
             ) {
                 Box(
                     Modifier.align(Alignment.TopEnd).offset(x = 75.dp, y = (-65).dp)
