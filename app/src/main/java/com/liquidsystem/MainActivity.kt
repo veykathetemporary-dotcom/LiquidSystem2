@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import kotlin.math.max
+import kotlin.math.abs
 
 private val Void = Color(0xFF080A10)
 private val DeepGlass = Color(0xFF111827)
@@ -359,15 +360,18 @@ private fun GlassSlider(
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
     var isDragging by remember { mutableStateOf(false) }
+    var squishAmount by remember { mutableFloatStateOf(0f) }
+    var lastDragX by remember { mutableFloatStateOf(0f) }
+    var lastDragTime by remember { mutableLongStateOf(0L) }
     val animatedValue by animateFloatAsState(
         value,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f),
         label = "viscous liquid slider value"
     )
     val deformation by animateFloatAsState(
-        if (isDragging) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.42f, stiffness = 360f),
-        label = "slider liquid deformation"
+        squishAmount,
+        animationSpec = spring(dampingRatio = 0.38f, stiffness = 420f),
+        label = "velocity driven liquid squish"
     )
     val lightTransition = rememberInfiniteTransition(label = "slider refracted light")
     val lightPosition by lightTransition.animateFloat(
@@ -408,11 +412,29 @@ private fun GlassSlider(
                 val halfThumbPx = thumbWidth.toPx() / 2f
                 val travelPx = (widthPx - thumbWidth.toPx()).coerceAtLeast(1f)
                 detectDragGestures(
-                    onDragStart = { isDragging = true },
-                    onDragEnd = { isDragging = false },
-                    onDragCancel = { isDragging = false }
+                    onDragStart = { start ->
+                        isDragging = true
+                        lastDragX = start.x
+                        lastDragTime = android.os.SystemClock.uptimeMillis()
+                        squishAmount = 0f
+                    },
+                    onDragEnd = {
+                        isDragging = false
+                        squishAmount = 0f
+                    },
+                    onDragCancel = {
+                        isDragging = false
+                        squishAmount = 0f
+                    }
                 ) { change, _ ->
                     change.consume()
+                    val now = change.uptimeMillis
+                    val elapsed = (now - lastDragTime).coerceAtLeast(1L)
+                    val pixelsPerMillisecond = abs(change.position.x - lastDragX) / elapsed.toFloat()
+                    // Faster flicks produce a stronger, springy squeeze toward a rounded lens.
+                    squishAmount = (pixelsPerMillisecond / 1.15f).coerceIn(0f, 1f)
+                    lastDragX = change.position.x
+                    lastDragTime = now
                     onValueChange(((change.position.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
                 }
             }
@@ -466,10 +488,10 @@ private fun GlassSlider(
                 .offset(x = thumbX)
                 .size(width = thumbWidth, height = thumbHeight)
                 .graphicsLayer {
-                    // While dragging, the lens stretches in the direction of motion;
-                    // when released, the spring lets it flow back into its resting shape.
-                    scaleX = 1f + deformation * .16f
-                    scaleY = 1f - deformation * .10f
+                    // Speed squeezes the horizontal width and lengthens the lens vertically.
+                    // A fast flick makes it nearly spherical; release lets it flow back.
+                    scaleX = 1f - deformation * .38f
+                    scaleY = 1f + deformation * .62f
                 }
                 .hazeEffect(
                     state = hazeState,
