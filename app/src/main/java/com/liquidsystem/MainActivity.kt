@@ -153,11 +153,11 @@ private fun LiquidPlayground() {
     }
     MaterialTheme {
         Box(Modifier.fillMaxSize().background(Void)) {
-            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF32101A), Color(0xFF123522), Color(0xFF101F43), Color(0xFF32101A)))).hazeSource(hazeState).graphicsLayer { distortionEffect?.let { renderEffect = it } }) {
-                Box(Modifier.align(Alignment.TopEnd).offset(90.dp, (-90).dp).size(270.dp).background(Color(0xFF1E6650).copy(.25f), CircleShape).blur(78.dp))
-                Box(Modifier.align(Alignment.CenterStart).offset((-145).dp, 110.dp).size(280.dp).background(LiquidBlue.copy(.18f), CircleShape).blur(86.dp))
-                Box(Modifier.align(Alignment.BottomEnd).offset(100.dp, 110.dp).size(250.dp).background(Color(0xFFB88A4A).copy(.10f), CircleShape).blur(82.dp))
-            }
+            ChristmasBackdrop(
+                modifier = Modifier.fillMaxSize()
+                    .hazeSource(hazeState)
+                    .graphicsLayer { distortionEffect?.let { renderEffect = it } }
+            )
             AnimatedContent(
                 targetState = selectedSystemUiTab,
                 transitionSpec = {
@@ -250,6 +250,61 @@ private fun liquidScreenDepth(screen: String?): Int = when {
     screen == null -> 0
     screen == "overview" -> 1
     else -> 2
+}
+
+@Composable
+private fun ChristmasBackdrop(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF050B1B), Color(0xFF10213B), Color(0xFF172A35), Color(0xFF09131F))))
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFB7D9FF).copy(.34f), Color(0xFF6D9BD0).copy(.10f), Color.Transparent), center = Offset(w * .72f, h * .19f), radius = w * .23f), radius = w * .23f, center = Offset(w * .72f, h * .19f))
+        drawCircle(Color(0xFFB9D7F2).copy(.82f), radius = w * .065f, center = Offset(w * .72f, h * .19f))
+        val farMountains = androidx.compose.ui.graphics.Path().apply { moveTo(0f, h*.49f); lineTo(w*.19f,h*.34f); lineTo(w*.31f,h*.46f); lineTo(w*.49f,h*.31f); lineTo(w*.67f,h*.47f); lineTo(w*.84f,h*.35f); lineTo(w,h*.48f); lineTo(w,h); lineTo(0f,h); close() }
+        drawPath(farMountains, Brush.linearGradient(listOf(Color(0xFF1A3150), Color(0xFF0A1728)), start=Offset(0f,h*.3f), end=Offset(w,h)))
+        val snowSlope = androidx.compose.ui.graphics.Path().apply { moveTo(0f,h*.72f); lineTo(w*.22f,h*.62f); lineTo(w*.45f,h*.70f); lineTo(w*.69f,h*.60f); lineTo(w,h*.68f); lineTo(w,h); lineTo(0f,h); close() }
+        drawPath(snowSlope, Brush.verticalGradient(listOf(Color(0xFF243B50), Color(0xFF101D2B)), start=Offset(0f,h*.6f), end=Offset(0f,h)))
+        // Distant fir forest
+        for (i in 0..15) {
+            val x = w * (i / 15f)
+            val base = h * (.68f + ((i*7)%4)*.018f)
+            val ht = h * (.10f + ((i*11)%5)*.018f)
+            val p = androidx.compose.ui.graphics.Path().apply { moveTo(x,base-ht); lineTo(x-ht*.34f,base); lineTo(x+ht*.34f,base); close() }
+            drawPath(p, Color(0xFF102B2B).copy(.9f))
+            drawLine(Color(0xFFB7D5E4).copy(.28f), Offset(x,base-ht), Offset(x-ht*.15f,base-ht*.45f), 1.4f)
+        }
+        // Warm cabin on the right
+        val cabinX=w*.63f; val cabinY=h*.53f; val cabinW=w*.29f; val cabinH=h*.20f
+        drawRoundRect(Color(0xFF392A2B), Offset(cabinX,cabinY), androidx.compose.ui.geometry.Size(cabinW,cabinH), androidx.compose.ui.geometry.CornerRadius(8f))
+        val roof=androidx.compose.ui.graphics.Path().apply { moveTo(cabinX-w*.035f,cabinY+w*.005f); lineTo(cabinX+cabinW*.48f,cabinY-h*.105f); lineTo(cabinX+cabinW+w*.035f,cabinY+w*.005f); close() }
+        drawPath(roof, Color(0xFF18283A))
+        drawLine(Color(0xFFE6E8E8).copy(.85f), Offset(cabinX-w*.02f,cabinY), Offset(cabinX+cabinW*.5f,cabinY-h*.10f), w*.012f)
+        drawRoundRect(Color(0xFFFFC56F), Offset(cabinX+cabinW*.12f,cabinY+cabinH*.28f), androidx.compose.ui.geometry.Size(cabinW*.20f,cabinH*.32f), androidx.compose.ui.geometry.CornerRadius(5f))
+        drawRoundRect(Color(0xFFFFC56F), Offset(cabinX+cabinW*.57f,cabinY+cabinH*.28f), androidx.compose.ui.geometry.Size(cabinW*.20f,cabinH*.32f), androidx.compose.ui.geometry.CornerRadius(5f))
+        drawCircle(Color(0xFFFFC56F).copy(.20f), cabinW*.28f, Offset(cabinX+cabinW*.48f,cabinY+cabinH*.45f))
+        // Foreground Christmas tree
+        val tx=w*.22f; val ty=h*.72f; val treeH=h*.47f
+        drawRect(Color(0xFF54382B), Offset(tx-w*.018f,ty-treeH*.13f), androidx.compose.ui.geometry.Size(w*.036f,treeH*.15f))
+        for (layer in 0..3) {
+            val top=ty-treeH*(.98f-layer*.20f)
+            val bottom=ty-treeH*(.56f-layer*.13f)
+            val half=w*(.07f+layer*.025f)
+            val p=androidx.compose.ui.graphics.Path().apply { moveTo(tx,top); lineTo(tx-half,bottom); lineTo(tx+half,bottom); close() }
+            drawPath(p, Brush.verticalGradient(listOf(Color(0xFF2D7652),Color(0xFF0C382C)), start=Offset(tx,top),end=Offset(tx,bottom)))
+            drawLine(Color(0xFFE6F4F4).copy(.75f),Offset(tx,top),Offset(tx-half*.62f,bottom-half*.08f),w*.009f)
+            drawLine(Color(0xFFE6F4F4).copy(.55f),Offset(tx,top),Offset(tx+half*.62f,bottom-half*.08f),w*.009f)
+        }
+        val ornaments=listOf(Offset(-.075f,-.55f),Offset(.065f,-.48f),Offset(-.12f,-.34f),Offset(.12f,-.28f),Offset(-.04f,-.18f),Offset(.18f,-.12f),Offset(-.17f,-.08f))
+        ornaments.forEachIndexed { i, o -> drawCircle(if(i%2==0) Color(0xFFC94B48) else Color(0xFFE5C47A), w*.012f, Offset(tx+w*o.x,ty+treeH*o.y)) }
+        // Snowfall, placed deterministically so the backdrop stays still while UI animates
+        for (i in 0..95) {
+            val x=w*((i*73%997)/997f)
+            val y=h*((i*137%991)/991f)
+            val r=if(i%7==0) 2.8f else 1.1f+(i%3)*.45f
+            drawCircle(Color.White.copy(if(i%7==0).52f else .24f),r,Offset(x,y))
+        }
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color(0xFF050A12).copy(.32f)),start=Offset(0f,h*.62f),end=Offset(0f,h)))
+    }
 }
 
 @Composable
