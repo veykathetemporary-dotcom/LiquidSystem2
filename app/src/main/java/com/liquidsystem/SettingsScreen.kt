@@ -20,7 +20,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal data class LiquidSettings(
  val wallpaperBlur:Float=6f, val backgroundDim:Float=0f, val glassTransparency:Float=.065f,
@@ -80,15 +82,32 @@ internal fun SettingsScreen(hazeState:dev.chrisbanes.haze.HazeState,settings:Liq
     }
     "Liquid Effects"->SettingsGroup(hazeState,"GLASS & REFRACTION"){SettingSlider("Glass blur",settings.glassBlur.toInt().toString()+" dp",settings.glassBlur,4f,42f,accent){onSettingsChange(settings.copy(glassBlur=it))};SettingSlider("Refraction strength",(settings.refraction*100).toInt().toString()+"%",settings.refraction,0f,1.8f,accent){onSettingsChange(settings.copy(refraction=it))};SettingSlider("Liquid distortion",(settings.distortion*100).toInt().toString()+"%",settings.distortion,0f,1.8f,accent){onSettingsChange(settings.copy(distortion=it))};SettingSlider("Reflection intensity",(settings.reflection*100).toInt().toString()+"%",settings.reflection,0f,1f,accent){onSettingsChange(settings.copy(reflection=it))};SettingSlider("Glass highlights",(settings.highlights*100).toInt().toString()+"%",settings.highlights,0f,1f,accent){onSettingsChange(settings.copy(highlights=it))}}
     "System & Device"->{
-     val rootDetected=listOf("/system/bin/su","/system/xbin/su","/sbin/su","/debug_ramdisk/su").any{File(it).exists()}
+     var rootResult by remember { mutableStateOf(RootVerificationResult(false,"Not checked yet")) }
+     var checkingRoot by remember { mutableStateOf(false) }
+     val scope= rememberCoroutineScope()
      SettingsGroup(hazeState,"DEVICE INFORMATION"){SettingInfo("Device",Build.MANUFACTURER+" "+Build.MODEL);SettingInfo("Android version","Android "+Build.VERSION.RELEASE+" · API "+Build.VERSION.SDK_INT);SettingInfo("Build",Build.DISPLAY.ifBlank{Build.ID});SettingInfo("Architecture",Build.SUPPORTED_ABIS.firstOrNull()?:"Unknown")}
-     SettingsGroup(hazeState,"INTEGRATION STATUS"){SettingStatus("Root access",if(rootDetected)"SU binary detected · not verified" else "Not detected",rootDetected);SettingStatus("Liquid module","UI preview only · no module bridge connected",false);SettingStatus("Device compatibility","Android "+Build.VERSION.SDK_INT+" · visual interface available",true);Text("A detected SU binary does not prove root commands are authorised. This screen executes no privileged commands.",color=Color(0xFFA4AEC2),fontSize=10.sp,lineHeight=15.sp)}
+     SettingsGroup(hazeState,"ROOT CONNECTION"){
+      SettingStatus("Privileged access",rootResult.message,rootResult.granted)
+      Spacer(Modifier.height(9.dp))
+      Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(accent.copy(.25f),Color(0xFF7867D8).copy(.2f)))).border(1.dp,Color.White.copy(.16f),RoundedCornerShape(15.dp)).clickable(enabled=!checkingRoot){
+       scope.launch {
+        checkingRoot=true
+        rootResult=withContext(Dispatchers.IO){RootAccessBridge.verifyAccess()}
+        checkingRoot=false
+       }
+      }.padding(horizontal=16.dp,vertical=13.dp),contentAlignment=Alignment.Center){
+       Text(if(checkingRoot)"Waiting for root manager…" else if(rootResult.granted)"Verify root again" else "Request & verify root access",color=Color(0xFFF5F8FF),fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+      }
+      Text("Uses the standard su interface supported by OneSU / KernelSU. Your root manager may show an authorization prompt. No system settings or files are changed by this check.",color=Color(0xFFA4AEC2),fontSize=10.sp,lineHeight=15.sp)
+     }
+     SettingsGroup(hazeState,"MODULE INTEGRATION"){SettingStatus("Liquid System module","Not installed · module bridge is the next stage",false);Text("Root access and System UI hooking are separate capabilities. The LSPosed module will be developed after the root bridge is verified on your device.",color=Color(0xFFA4AEC2),fontSize=10.sp,lineHeight=15.sp)}
+     SettingsGroup(hazeState,"DEVICE COMPATIBILITY"){SettingStatus("Android compatibility","Android "+Build.VERSION.SDK_INT+" · app interface available",true);SettingInfo("Root interface","OneSU / KernelSU · su -c")}
     }
     else->{
      val version=runCatching{context.packageManager.getPackageInfo(context.packageName,0).versionName?:"Unknown"}.getOrDefault("Unknown")
      val code=runCatching{context.packageManager.getPackageInfo(context.packageName,0).longVersionCode.toString()}.getOrDefault("Unknown")
      SettingsGroup(hazeState,"LIQUID SYSTEM"){SettingInfo("Application","Liquid System");SettingInfo("App version",version);SettingInfo("Version code",code);SettingInfo("Build fingerprint",Build.FINGERPRINT.take(42))}
-     SettingsGroup(hazeState,"WHAT'S INCLUDED"){SettingInfo("Current release","Experimental UI preview");SettingInfo("Visual system","Liquid glass · winter wallpaper · motion");SettingInfo("Root integration","Not connected in this build");SettingInfo("Credits","AndroidX Compose and Haze");Text("A consolidated third-party licence viewer has not yet been added.",color=Color(0xFFA4AEC2),fontSize=10.sp)}
+     SettingsGroup(hazeState,"WHAT'S INCLUDED"){SettingInfo("Current release","Experimental UI preview");SettingInfo("Visual system","Liquid glass · winter wallpaper · motion");SettingInfo("Root integration","OneSU / KernelSU permission-gated bridge");SettingInfo("Credits","AndroidX Compose and Haze");Text("A consolidated third-party licence viewer has not yet been added.",color=Color(0xFFA4AEC2),fontSize=10.sp)}
     }
    }
   }
