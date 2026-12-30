@@ -118,7 +118,7 @@ private fun LiquidPlayground() {
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderVelocity by remember { mutableFloatStateOf(0f) }
     var sliderWrinkle by remember { mutableFloatStateOf(0f) }
-    val snowHitboxes = remember { mutableStateListOf<Rect?>(null, null) }
+    val snowHitboxes = remember { mutableStateListOf<SnowSurface?>(null, null) }
     val distortionShader = remember {
         if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null
     }
@@ -560,17 +560,21 @@ private fun GlassSlider(
     }
 }
 @Composable
+private data class SnowSurface(val bounds: Rect, val cornerRadius: Float)
+
+@Composable
 private fun GlassCard(
     hazeState: HazeState,
-    onBounds: (Rect) -> Unit = {},
+    onBounds: (SnowSurface) -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(25.dp)
+    val cornerRadiusPx = with(LocalDensity.current) { 25.dp.toPx() }
     Column(
         modifier = Modifier.fillMaxWidth()
             .onGloballyPositioned { coordinates ->
                 val p = coordinates.positionInRoot()
-                onBounds(Rect(p.x, p.y, p.x + coordinates.size.width, p.y + coordinates.size.height))
+                onBounds(SnowSurface(Rect(p.x, p.y, p.x + coordinates.size.width, p.y + coordinates.size.height), cornerRadiusPx))
             }
             .clip(shape)
             .hazeEffect(
@@ -590,14 +594,19 @@ private fun GlassCard(
 
 
 private data class SnowParticle(
-    var x: Float, var y: Float, var vx: Float, var vy: Float,
-    val radius: Float, val seed: Float, var settled: Boolean = false
+    var x: Float,
+    var y: Float,
+    var vx: Float,
+    var vy: Float,
+    val radius: Float,
+    val seed: Float,
+    var settled: Boolean = false
 )
 
 @Composable
-private fun ChristmasSnowfall(hitboxes: List<Rect>, modifier: Modifier = Modifier) {
+private fun ChristmasSnowfall(surfaces: List<SnowSurface>, modifier: Modifier = Modifier) {
     val particles = remember { mutableStateListOf<SnowParticle>() }
-    val latestHitboxes by rememberUpdatedState(hitboxes)
+    val latestSurfaces by rememberUpdatedState(surfaces)
     var widthPx by remember { mutableFloatStateOf(1f) }
     var heightPx by remember { mutableFloatStateOf(1f) }
     var seedCounter by remember { mutableIntStateOf(0) }
@@ -611,28 +620,70 @@ private fun ChristmasSnowfall(hitboxes: List<Rect>, modifier: Modifier = Modifie
             val dt = if (lastFrame == 0L) .016f else ((now - lastFrame) / 1_000_000_000f).coerceIn(0f, .04f)
             lastFrame = now
             spawnTimer += dt
-            if (spawnTimer >= .10f && particles.size < 160) {
+            if (spawnTimer >= .075f && particles.size < 190) {
                 spawnTimer = 0f
-                val seed = (++seedCounter * 73 % 997) / 997f
-                val r = (2.1f + seed * 3.1f) * (widthPx / 420f).coerceIn(.75f, 1.4f)
-                particles.add(SnowParticle(-r * 2f, seed * heightPx, 48f + seed * 46f, 12f + seed * 18f, r, seed * 6.28f))
+                seedCounter++
+                val seed = ((seedCounter * 137) % 997) / 997f
+                val scale = (widthPx / 420f).coerceIn(.8f, 1.45f)
+                val radius = (2.8f + seed * 3.8f) * scale
+                // A fresh flake enters from beyond the left edge, carried across by a steady crosswind.
+                particles.add(
+                    SnowParticle(
+                        x = -radius * 2f,
+                        y = seed * heightPx,
+                        vx = (62f + seed * 62f) * scale,
+                        vy = 8f + seed * 20f,
+                        radius = radius,
+                        seed = seed * 19.7f
+                    )
+                )
             }
-            val scale = (widthPx / 420f).coerceIn(.75f, 1.4f)
-            val gravity = 190f * scale
+
+            val scale = (widthPx / 420f).coerceIn(.8f, 1.45f)
+            val gravity = 235f * scale
             val iterator = particles.iterator()
             while (iterator.hasNext()) {
                 val p = iterator.next()
                 if (p.settled) continue
-                val oldY = p.y
-                p.vy = (p.vy + gravity * dt).coerceAtMost(270f * scale)
-                p.x += (p.vx + kotlin.math.sin(now / 1_000_000_000f * 1.8f + p.seed) * 13f) * dt
+
+                val previousBottom = p.y + p.radius
+                p.vy = (p.vy + gravity * dt).coerceAtMost(330f * scale)
+                val windGust = kotlin.math.sin(now / 1_000_000_000f * 1.35f + p.seed) * 19f
+                p.x += (p.vx + windGust) * dt
                 p.y += p.vy * dt
-                val hit = latestHitboxes.firstOrNull { b ->
-                    p.x >= b.left + p.radius && p.x <= b.right - p.radius &&
-                        oldY + p.radius <= b.top && p.y + p.radius >= b.top
+
+                // Rounded-rectangle collision: the top edge rises smoothly through each 25dp corner.
+                val surface = latestSurfaces.firstOrNull { candidate ->
+                    val b = candidate.bounds
+                    val r = candidate.cornerRadius.coerceAtMost(minOf(b.width, b.height) / 2f)
+                    val x = p.x.coerceIn(b.left + p.radius, b.right - p.radius)
+                    if (p.x < b.left + r - p.radius || p.x > b.right - r + p.radius) {
+                        val leftCorner = p.x < b.left + r
+                        val dx = if (leftCorner) (p.x - (b.left + r)) else (p.x - (b.right - r))
+                        val insideCorner = dx * dx <= r * r
+                        if (!insideCorner) return@firstOrNull false
+                    }
+                    val dx = when {
+                        p.x < b.left + r -> p.x - (b.left + r)
+                        p.x > b.right - r -> p.x - (b.right - r)
+                        else -> 0f
+                    }
+                    val topY = if (dx == 0f) b.top else b.top + r - kotlin.math.sqrt((r * r - dx * dx).coerceAtLeast(0f))
+                    val overlapsTop = p.x + p.radius > b.left + r * .05f &&
+                        p.x - p.radius < b.right - r * .05f
+                    overlapsTop && previousBottom <= topY + p.radius * .35f && p.y + p.radius >= topY
                 }
-                if (hit != null) {
-                    p.y = hit.top - p.radius * .42f
+
+                if (surface != null) {
+                    val b = surface.bounds
+                    val r = surface.cornerRadius.coerceAtMost(minOf(b.width, b.height) / 2f)
+                    val dx = when {
+                        p.x < b.left + r -> p.x - (b.left + r)
+                        p.x > b.right - r -> p.x - (b.right - r)
+                        else -> 0f
+                    }
+                    val topY = if (dx == 0f) b.top else b.top + r - kotlin.math.sqrt((r * r - dx * dx).coerceAtLeast(0f))
+                    p.y = topY - p.radius * .72f
                     p.vy = 0f
                     p.vx = 0f
                     p.settled = true
@@ -649,25 +700,44 @@ private fun ChristmasSnowfall(hitboxes: List<Rect>, modifier: Modifier = Modifie
         heightPx = it.height.toFloat()
     }) {
         val tick = frameTick
-        particles.forEach { p -> drawSoftSnow(p.x, p.y, p.radius, p.seed) }
+        particles.forEach { p -> drawOrganicSnow(p.x, p.y, p.radius, p.seed) }
     }
 }
 
-private fun DrawScope.drawSoftSnow(x: Float, y: Float, radius: Float, seed: Float) {
-    val path = Path()
-    val count = 8
+private fun DrawScope.drawOrganicSnow(x: Float, y: Float, radius: Float, seed: Float) {
+    // Uneven lobes with soft curved joins: deliberately not circular dots or perfect snowflake stars.
+    val count = 7
+    val points = ArrayList<Offset>(count)
     for (i in 0 until count) {
-        val a = i * (Math.PI * 2.0 / count).toFloat() + seed * .1f
-        val irregular = .78f + kotlin.math.sin(i * 2.31f + seed) * .13f +
-            if (i % 3 == 0) .10f else 0f
-        val px = x + kotlin.math.cos(a) * radius * irregular
-        val py = y + kotlin.math.sin(a) * radius * irregular * .76f
-        if (i == 0) path.moveTo(px, py) else path.quadraticTo(
-            x + kotlin.math.cos(a - .22f) * radius * 1.03f,
-            y + kotlin.math.sin(a - .22f) * radius * .84f, px, py
+        val angle = (i.toFloat() / count) * (Math.PI * 2.0).toFloat() + seed
+        val variation = .66f +
+            .22f * kotlin.math.sin(seed * 1.7f + i * 2.13f) +
+            .13f * kotlin.math.cos(seed * .8f + i * 3.7f)
+        points.add(
+            Offset(
+                x + kotlin.math.cos(angle) * radius * variation,
+                y + kotlin.math.sin(angle) * radius * variation * .72f
+            )
         )
     }
+
+    val path = Path()
+    val first = points.first()
+    val last = points.last()
+    path.moveTo((first.x + last.x) / 2f, (first.y + last.y) / 2f)
+    for (i in points.indices) {
+        val current = points[i]
+        val next = points[(i + 1) % count]
+        val midX = (current.x + next.x) / 2f
+        val midY = (current.y + next.y) / 2f
+        path.quadraticTo(current.x, current.y, midX, midY)
+    }
     path.close()
-    drawPath(path, Color(0xFFEAF5FF).copy(alpha = .9f))
-    drawCircle(Color.White.copy(alpha = .38f), radius * .22f, Offset(x - radius * .2f, y - radius * .2f))
+
+    drawPath(path, Color(0xFFE9F4FF).copy(alpha = .92f))
+    drawCircle(
+        Color.White.copy(alpha = .24f),
+        radius * .22f,
+        Offset(x - radius * .24f, y - radius * .22f)
+    )
 }
