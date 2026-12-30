@@ -558,9 +558,10 @@ private fun GlassCard(
     hazeState: HazeState,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = androidx.compose.ui.graphics.RectangleShape
+    val shape = RoundedCornerShape(25.dp)
     Column(
         modifier = Modifier.fillMaxWidth()
+            .clip(shape)
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 28.dp, noiseFactor = 0f)
