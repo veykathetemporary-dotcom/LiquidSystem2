@@ -28,6 +28,13 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Preserve the modern LSPosed module registration resources in the APK.
+    packaging {
+        resources {
+            merges += "META-INF/xposed/*"
+        }
+    }
 }
 
 dependencies {
@@ -40,5 +47,9 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("dev.chrisbanes.haze:haze:1.5.0")
+
+    // Compile against LSPosed's API without bundling framework classes.
+    compileOnly("io.github.libxposed:api:102.0.0")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

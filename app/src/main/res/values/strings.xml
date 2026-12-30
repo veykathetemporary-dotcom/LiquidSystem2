@@ -1,3 +1,5 @@
 <resources>
+    <string name="app_name">Liquid System</string>
+    <string name="module_description">Liquid System · Samsung System UI enhancements</string>
     <string name="liquid_wallpaper_description">Liquid System — viscous refractive glass wallpaper</string>
 </resources>
