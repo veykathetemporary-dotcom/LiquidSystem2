@@ -37,9 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.Color
@@ -123,7 +120,6 @@ private fun LiquidPlayground() {
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderVelocity by remember { mutableFloatStateOf(0f) }
     var sliderWrinkle by remember { mutableFloatStateOf(0f) }
-    val snowAnchors = remember { mutableStateListOf<SnowSurface?>(null, null, null) }
     val distortionShader = remember { if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null }
     val distortionEffect = remember(distortionShader) { distortionShader?.let { AndroidRenderEffect.createRuntimeShaderEffect(it, "content").asComposeRenderEffect() } }
     val clock = rememberInfiniteTransition(label = "glass refraction")
@@ -158,7 +154,7 @@ private fun LiquidPlayground() {
                     Row(verticalAlignment = Alignment.CenterVertically) { Text("moment.", color = SoftWhite, fontSize = 31.sp, lineHeight = 35.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.8).sp); Spacer(Modifier.width(9.dp)); Text("✳", color = Color(0xFFD6BD88), fontSize = 21.sp) }
                     Text("Your interface, tuned for a quieter kind of winter.", color = MutedText, fontSize = 13.sp, lineHeight = 19.sp)
                 }
-                GlassCard(hazeState, onBounds = { snowAnchors[0] = it }) {
+                GlassCard(hazeState) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) { Box(Modifier.size(6.dp).background(Color(0xFF9AD8B5), CircleShape)); Text("MODULE INTERFACE", color = Color(0xFFB9D8C9), fontSize = 9.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.SemiBold) }
@@ -182,14 +178,14 @@ private fun LiquidPlayground() {
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("MODULE CONTROLS", color = SoftWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.7.sp); Spacer(Modifier.weight(1f)); Text("03 COMPONENTS", color = MutedText, fontSize = 9.sp, letterSpacing = 1.sp) }
-                GlassCard(hazeState, onBounds = { snowAnchors[1] = it }) {
+                GlassCard(hazeState) {
                     DashboardModuleRow("Glass surfaces", "Depth, blur and refraction", "◈", glassEnabled) { glassEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                     ModuleDivider()
                     DashboardModuleRow("Motion engine", "Natural, responsive movement", "⌁", motionEnabled) { motionEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                     ModuleDivider()
                     DashboardModuleRow("Winter ambience", "Seasonal light and atmosphere", "✳", winterEnabled) { winterEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                 }
-                GlassCard(hazeState, onBounds = { snowAnchors[2] = it }) {
+                GlassCard(hazeState) {
                     Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("AMBIENT LIGHT", color = MutedText, fontSize = 9.sp, letterSpacing = 1.6.sp); Text("Set the atmosphere", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }; Text("${(intensity * 100).toInt()}%", color = Color(0xFFC9E5D8), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                     Spacer(Modifier.height(12.dp))
                     GlassSlider(value = intensity, hazeState = hazeState, onLensPosition = { sliderLensCenter = it }, onMotion = { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, onValueChange = { intensity = it })
@@ -197,7 +193,6 @@ private fun LiquidPlayground() {
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
             }
-            ChristmasSnowCaps(snowAnchors.filterNotNull(), Modifier.fillMaxSize())
         }
     }
 }
@@ -528,22 +523,14 @@ private fun GlassSlider(
         }
     }
 }
-private data class SnowSurface(val bounds: Rect, val cornerRadius: Float)
-
 @Composable
 private fun GlassCard(
     hazeState: HazeState,
-    onBounds: (SnowSurface) -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(25.dp)
-    val cornerRadiusPx = with(LocalDensity.current) { 25.dp.toPx() }
     Column(
         modifier = Modifier.fillMaxWidth()
-            .onGloballyPositioned { coordinates ->
-                val p = coordinates.positionInRoot()
-                onBounds(SnowSurface(Rect(p.x, p.y, p.x + coordinates.size.width, p.y + coordinates.size.height), cornerRadiusPx))
-            }
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
@@ -558,95 +545,4 @@ private fun GlassCard(
             .padding(20.dp),
         content = content
     )
-}
-
-
-@Composable
-private fun ChristmasSnowCaps(
-    anchors: List<SnowSurface>,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        // Keep the snowbank visibly ABOVE the card boundary; only its thin base overlaps the glass.
-        val capHeight = 38.dp.toPx()
-        val edgeOverlap = 2.5.dp.toPx()
-        val shadowDrop = 1.6.dp.toPx()
-
-        anchors.forEach { anchor ->
-            val bounds = anchor.bounds
-            val corner = anchor.cornerRadius.coerceAtMost(minOf(bounds.width, bounds.height) / 2f)
-            // Stop at the straight section of the rounded card edge, not across its curved corners.
-            val left = bounds.left + corner
-            val right = bounds.right - corner
-            if (right <= left) return@forEach
-
-            val width = right - left
-            val top = bounds.top
-
-            fun snowBank(verticalOffset: Float): Path = Path().apply {
-                moveTo(left, top + edgeOverlap + verticalOffset)
-                cubicTo(
-                    left + width * .07f, top + edgeOverlap - capHeight * .05f + verticalOffset,
-                    left + width * .09f, top - capHeight * .76f + verticalOffset,
-                    left + width * .23f, top - capHeight * .70f + verticalOffset
-                )
-                cubicTo(
-                    left + width * .34f, top - capHeight * .64f + verticalOffset,
-                    left + width * .35f, top - capHeight * 1.08f + verticalOffset,
-                    left + width * .49f, top - capHeight * .91f + verticalOffset
-                )
-                cubicTo(
-                    left + width * .61f, top - capHeight * .76f + verticalOffset,
-                    left + width * .63f, top - capHeight * .54f + verticalOffset,
-                    left + width * .75f, top - capHeight * .67f + verticalOffset
-                )
-                cubicTo(
-                    left + width * .87f, top - capHeight * .78f + verticalOffset,
-                    left + width * .91f, top - capHeight * .25f + verticalOffset,
-                    right, top + edgeOverlap + verticalOffset
-                )
-                lineTo(right, top + edgeOverlap + 2.dp.toPx() + verticalOffset)
-                lineTo(left, top + edgeOverlap + 2.dp.toPx() + verticalOffset)
-                close()
-            }
-
-            // A separate offset shadow gives the mound a visible contact edge on the glass.
-            drawPath(
-                path = snowBank(shadowDrop),
-                color = Color(0xFF789BC2).copy(alpha = .30f)
-            )
-            drawPath(
-                path = snowBank(0f),
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFFFFFFF),
-                        Color(0xFFF4F8FF),
-                        Color(0xFFE0ECF9)
-                    ),
-                    startY = top - capHeight,
-                    endY = top + edgeOverlap + 3.dp.toPx()
-                )
-            )
-
-            // A restrained ridge highlight gives the snow volume without a shiny, plastic look.
-            val ridge = Path().apply {
-                moveTo(left + width * .09f, top - capHeight * .12f)
-                cubicTo(
-                    left + width * .20f, top - capHeight * .62f,
-                    left + width * .30f, top - capHeight * .46f,
-                    left + width * .42f, top - capHeight * .78f
-                )
-                cubicTo(
-                    left + width * .52f, top - capHeight * .76f,
-                    left + width * .65f, top - capHeight * .47f,
-                    left + width * .75f, top - capHeight * .59f
-                )
-            }
-            drawPath(
-                path = ridge,
-                color = Color.White.copy(alpha = .48f),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
-            )
-        }
-    }
 }
