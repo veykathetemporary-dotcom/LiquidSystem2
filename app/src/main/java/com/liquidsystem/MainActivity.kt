@@ -516,7 +516,6 @@ private fun GlassSlider(
                     )
                     scaleX = 1f - deformation * .38f
                     scaleY = 1f + deformation * .62f
-                    rotationZ = dragDirection * deformation * 5f
                 }
                 .hazeEffect(
                     state = hazeState,
