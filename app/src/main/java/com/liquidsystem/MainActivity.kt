@@ -411,7 +411,7 @@ private fun GlassSlider(
                 val travel = (coordinates.size.width - with(density) { thumbWidth.toPx() }).coerceAtLeast(1f)
                 onLensPosition(
                     Offset(
-                        origin.x + halfThumb + travel * animatedValue,
+                        origin.x + halfThumb + travel * animatedValue.coerceIn(0f, 1f),
                         origin.y + coordinates.size.height / 2f
                     )
                 )
@@ -454,7 +454,7 @@ private fun GlassSlider(
                     val signedVelocity = (deltaX / elapsed.toFloat()).coerceIn(-2.2f, 2.2f)
                     val pixelsPerMillisecond = abs(signedVelocity)
                     dragDirection = if (signedVelocity == 0f) dragDirection else kotlin.math.sign(signedVelocity)
-                    squishAmount = (pixelsPerMillisecond / 1.15f).coerceIn(0f, 1f)
+                    squishAmount = (pixelsPerMillisecond / 4.5f).coerceIn(0f, 0.38f)
                     onMotion(signedVelocity / 2.2f, squishAmount)
                     lastDragX = change.position.x
                     lastDragTime = now
@@ -463,8 +463,9 @@ private fun GlassSlider(
             }
     ) {
         val travelWidth = (maxWidth - thumbWidth).coerceAtLeast(0.dp)
-        val thumbX = travelWidth * animatedValue
-        val fillWidth = travelWidth * animatedValue
+        val safeValue = animatedValue.coerceIn(0f, 1f)
+        val thumbX = (travelWidth * safeValue).coerceIn(0.dp, travelWidth)
+        val fillWidth = travelWidth * safeValue
 
         Box(
             Modifier.align(Alignment.CenterStart)
@@ -514,8 +515,8 @@ private fun GlassSlider(
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(
                         if (dragDirection >= 0f) 0.18f else 0.82f, 0.5f
                     )
-                    scaleX = 1f - deformation * .38f
-                    scaleY = 1f + deformation * .62f
+                    scaleX = 1f - deformation * .18f
+                    scaleY = 1f + deformation * .22f
                 }
                 .hazeEffect(
                     state = hazeState,
