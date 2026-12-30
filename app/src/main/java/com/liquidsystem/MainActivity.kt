@@ -161,6 +161,7 @@ private fun LiquidPlayground() {
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
+                    .blur(6.dp)
                     .hazeSource(hazeState)
                     .graphicsLayer { distortionEffect?.let { renderEffect = it } }
             )
