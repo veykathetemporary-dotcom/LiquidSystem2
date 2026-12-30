@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -182,9 +183,8 @@ private fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
 private fun GlassSlider(value: Float, onValueChange: (Float) -> Unit) {
     var widthPx by remember { mutableFloatStateOf(1f) }
     val animatedValue by animateFloatAsState(value, tween(90), label = "slider value")
-    val density = LocalDensity.current
     val thumbSize = 25.dp
-    val thumbPx = with(density) { thumbSize.toPx() }
+    val trackShape = RoundedCornerShape(50)
 
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth().height(42.dp)
@@ -201,41 +201,42 @@ private fun GlassSlider(value: Float, onValueChange: (Float) -> Unit) {
                 }
             }
     ) {
-        val travel = (maxWidth - thumbSize)
-        val thumbX = travel * animatedValue
+        val thumbX = (maxWidth - thumbSize) * animatedValue
+        val fillWidth = maxWidth * animatedValue
 
-        // Soft, reactive bloom beneath the translucent track.
+        // The glow, fill and glass rail share one capsule geometry.
+        // Clipping after blur prevents the bloom from forming square ends.
         Box(
             Modifier.align(Alignment.CenterStart)
-                .offset(x = 2.dp)
-                .width(maxWidth * animatedValue)
-                .height(18.dp)
-                .blur(11.dp)
+                .width(fillWidth).height(10.dp)
                 .background(
-                    Brush.horizontalGradient(listOf(LiquidBlue.copy(.85f), IrisViolet.copy(.65f))),
-                    RoundedCornerShape(50)
+                    Brush.horizontalGradient(listOf(LiquidBlue.copy(.9f), IrisViolet.copy(.78f))),
+                    trackShape
                 )
+                .blur(9.dp)
+                .clip(trackShape)
         )
+
         Box(
-            Modifier.align(Alignment.Center).fillMaxWidth().height(9.dp)
-                .background(Color.White.copy(.10f), RoundedCornerShape(50))
-                .border(1.dp, Color.White.copy(.13f), RoundedCornerShape(50))
+            Modifier.align(Alignment.Center).fillMaxWidth().height(10.dp)
+                .background(Color.White.copy(.12f), trackShape)
+                .border(1.dp, Color.White.copy(.17f), trackShape)
         )
+
         Box(
-            Modifier.align(Alignment.CenterStart).width(maxWidth * animatedValue).height(9.dp)
-                .background(
-                    Brush.horizontalGradient(listOf(LiquidBlue, IrisViolet)),
-                    RoundedCornerShape(50)
-                )
+            Modifier.align(Alignment.CenterStart).width(fillWidth).height(10.dp)
+                .clip(trackShape)
+                .background(Brush.horizontalGradient(listOf(LiquidBlue, IrisViolet)))
         )
+
         Box(
             Modifier.align(Alignment.CenterStart).offset(x = thumbX)
                 .size(thumbSize).shadow(8.dp, CircleShape)
                 .background(
-                    Brush.linearGradient(listOf(Color.White, Color(0xFF9FC8FF), Color(0xFF6C8FEA))),
+                    Brush.linearGradient(listOf(Color.White, Color(0xFFB9D9FF), Color(0xFF7899EE))),
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(.9f), CircleShape)
+                .border(1.dp, Color.White.copy(.92f), CircleShape)
         ) {
             Box(
                 Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
@@ -251,7 +252,7 @@ private fun GlassCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth()
             .background(
-                Brush.linearGradient(listOf(Color(0xCC1A263B), Color(0x99101725))),
+                Brush.linearGradient(listOf(Color(0x771A263B), Color(0x55101725))),
                 RoundedCornerShape(25.dp)
             )
             .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.22f), Color.White.copy(.04f))), RoundedCornerShape(25.dp))
