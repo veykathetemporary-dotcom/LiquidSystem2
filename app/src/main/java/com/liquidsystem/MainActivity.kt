@@ -183,11 +183,11 @@ private fun LiquidPlayground() {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("MODULE CONTROLS", color = SoftWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.7.sp); Spacer(Modifier.weight(1f)); Text("03 COMPONENTS", color = MutedText, fontSize = 9.sp, letterSpacing = 1.sp) }
                 GlassCard(hazeState, onBounds = { snowAnchors[1] = it }) {
-                    DashboardModuleRow("Glass surfaces", "Depth, blur and refraction", "◈", glassEnabled) { glassEnabled = it; masterEnabled = glassEnabled || motionEnabled || winterEnabled }
+                    DashboardModuleRow("Glass surfaces", "Depth, blur and refraction", "◈", glassEnabled) { glassEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                     ModuleDivider()
-                    DashboardModuleRow("Motion engine", "Natural, responsive movement", "⌁", motionEnabled) { motionEnabled = it; masterEnabled = glassEnabled || motionEnabled || winterEnabled }
+                    DashboardModuleRow("Motion engine", "Natural, responsive movement", "⌁", motionEnabled) { motionEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                     ModuleDivider()
-                    DashboardModuleRow("Winter ambience", "Seasonal light and atmosphere", "✳", winterEnabled) { winterEnabled = it; masterEnabled = glassEnabled || motionEnabled || winterEnabled }
+                    DashboardModuleRow("Winter ambience", "Seasonal light and atmosphere", "✳", winterEnabled) { winterEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                 }
                 GlassCard(hazeState, onBounds = { snowAnchors[2] = it }) {
                     Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("AMBIENT LIGHT", color = MutedText, fontSize = 9.sp, letterSpacing = 1.6.sp); Text("Set the atmosphere", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }; Text("${(intensity * 100).toInt()}%", color = Color(0xFFC9E5D8), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
