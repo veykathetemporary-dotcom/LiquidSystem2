@@ -131,16 +131,20 @@ private fun LiquidPlayground() {
     var winterEnabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
     var selectedSystemUiTab by remember { mutableStateOf<String?>(null) }
+    var selectedSettingsCategory by remember { mutableStateOf<String?>(null) }
     val appContext = androidx.compose.ui.platform.LocalContext.current
     var settings by remember { mutableStateOf(loadLiquidSettings(appContext)) }
     val dashboardScrollState = rememberScrollState()
     val systemUiScrollState = rememberScrollState()
     BackHandler(enabled = selectedSystemUiTab != null) {
-        // Android/Samsung system Back from Settings returns straight to the
-        // dashboard. Other System UI sub-pages still return to their overview.
-        selectedSystemUiTab = when (selectedSystemUiTab) {
-            "settings", "overview" -> null
-            else -> "overview"
+        // Navigate one level at a time: settings category -> settings list ->
+        // dashboard. Other System UI sub-pages return to their overview.
+        when {
+            selectedSystemUiTab == "settings" && selectedSettingsCategory != null ->
+                selectedSettingsCategory = null
+            selectedSystemUiTab == "settings" || selectedSystemUiTab == "overview" ->
+                selectedSystemUiTab = null
+            else -> selectedSystemUiTab = "overview"
         }
     }
     val hazeState = remember { HazeState() }
@@ -292,7 +296,7 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
     // container: nesting two fill-height verticalScroll layouts can trigger an
     // infinite-height measurement exception and close the Activity.
     if (selectedTab == "settings") {
-        SettingsScreen(hazeState, settings, onSettingsChange, onBack)
+        SettingsScreen(hazeState, settings, onSettingsChange, selectedSettingsCategory, { selectedSettingsCategory = it }, onBack)
         return
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 34.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
