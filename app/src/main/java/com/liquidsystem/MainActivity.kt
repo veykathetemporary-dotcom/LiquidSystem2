@@ -7,6 +7,9 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +29,8 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -164,17 +169,32 @@ private fun GlassSwitch(
 ) {
     val progress by animateFloatAsState(
         if (checked) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 360f),
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 300f),
         label = "viscous switch progress"
     )
     val thumbOffset by animateDpAsState(
         if (checked) 11.dp else 3.dp,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 360f),
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 300f),
         label = "viscous switch thumb"
+    )
+    val lensScale by animateFloatAsState(
+        if (checked) 1f else .94f,
+        animationSpec = spring(dampingRatio = .48f, stiffness = 420f),
+        label = "switch glass deformation"
+    )
+    val lightTransition = rememberInfiniteTransition(label = "switch refracted light")
+    val lightPosition by lightTransition.animateFloat(
+        initialValue = .18f,
+        targetValue = .82f,
+        animationSpec = infiniteRepeatable(tween(2600), repeatMode = RepeatMode.Reverse),
+        label = "switch light movement"
     )
     val tint = androidx.compose.ui.graphics.lerp(Color(0xFF202A3A), LiquidBlue, progress)
     val shape = RoundedCornerShape(50)
     val thumbShape = RoundedCornerShape(50)
+    val density = LocalDensity.current
+    val lensWidthPx = with(density) { 48.dp.toPx() }
+    val lensHeightPx = with(density) { 27.dp.toPx() }
 
     Box(
         modifier = Modifier.size(width = 62.dp, height = 36.dp)
@@ -192,11 +212,14 @@ private fun GlassSwitch(
             )
             .border(1.dp, Color.White.copy(alpha = if (checked) .34f else .18f), shape)
     ) {
-        // Same elongated 48:27 lens proportions as the slider thumb.
         Box(
             Modifier.align(Alignment.CenterStart)
                 .offset(x = thumbOffset)
                 .size(width = 48.dp, height = 27.dp)
+                .graphicsLayer {
+                    scaleX = lensScale
+                    scaleY = 2f - lensScale
+                }
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
@@ -217,30 +240,27 @@ private fun GlassSwitch(
                     ),
                     thumbShape
                 )
-                // Cool/warm edge tint suggests light bending through a thick glass edge,
-                // without adding a glossy white streak.
                 .border(
                     1.dp,
                     Brush.horizontalGradient(
-                        listOf(
-                            LiquidBlue.copy(.58f),
-                            Color.White.copy(.26f),
-                            IrisViolet.copy(.48f)
-                        )
+                        listOf(LiquidBlue.copy(.58f), Color.White.copy(.26f), IrisViolet.copy(.48f))
                     ),
                     thumbShape
                 )
         ) {
+            // Animated refracted light moves through the lens instead of sitting as a static overlay.
             Box(
                 Modifier.fillMaxSize()
                     .clip(thumbShape)
                     .background(
                         Brush.radialGradient(
-                            listOf(
-                                Color(0xFF9BCBFF).copy(.20f),
+                            colors = listOf(
+                                Color(0xFF9BCBFF).copy(.27f),
                                 Color.Transparent,
-                                IrisViolet.copy(.12f)
-                            )
+                                IrisViolet.copy(.16f)
+                            ),
+                            center = Offset(lensWidthPx * lightPosition, lensHeightPx * (1f - lightPosition) * .55f),
+                            radius = lensWidthPx * .72f
                         )
                     )
             )
@@ -255,14 +275,30 @@ private fun GlassSlider(
     onValueChange: (Float) -> Unit
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
+    var isDragging by remember { mutableStateOf(false) }
     val animatedValue by animateFloatAsState(
         value,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f),
         label = "viscous liquid slider value"
     )
+    val deformation by animateFloatAsState(
+        if (isDragging) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.42f, stiffness = 360f),
+        label = "slider liquid deformation"
+    )
+    val lightTransition = rememberInfiniteTransition(label = "slider refracted light")
+    val lightPosition by lightTransition.animateFloat(
+        initialValue = .12f,
+        targetValue = .88f,
+        animationSpec = infiniteRepeatable(tween(2200), repeatMode = RepeatMode.Reverse),
+        label = "slider light movement"
+    )
     val thumbWidth = 48.dp
     val thumbHeight = 27.dp
     val trackShape = RoundedCornerShape(50)
+    val density = LocalDensity.current
+    val lensWidthPx = with(density) { thumbWidth.toPx() }
+    val lensHeightPx = with(density) { thumbHeight.toPx() }
 
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth().height(56.dp)
@@ -277,7 +313,11 @@ private fun GlassSlider(
             .pointerInput(widthPx) {
                 val halfThumbPx = thumbWidth.toPx() / 2f
                 val travelPx = (widthPx - thumbWidth.toPx()).coerceAtLeast(1f)
-                detectDragGestures { change, _ ->
+                detectDragGestures(
+                    onDragStart = { isDragging = true },
+                    onDragEnd = { isDragging = false },
+                    onDragCancel = { isDragging = false }
+                ) { change, _ ->
                     change.consume()
                     onValueChange(((change.position.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
                 }
@@ -327,12 +367,16 @@ private fun GlassSlider(
                 )
         )
 
-        // Viscous, elongated lens. Haze supplies the live background blur;
-        // the tinted inner field and chromatic edge create a restrained refraction cue.
         Box(
             Modifier.align(Alignment.CenterStart)
                 .offset(x = thumbX)
                 .size(width = thumbWidth, height = thumbHeight)
+                .graphicsLayer {
+                    // While dragging, the lens stretches in the direction of motion;
+                    // when released, the spring lets it flow back into its resting shape.
+                    scaleX = 1f + deformation * .16f
+                    scaleY = 1f - deformation * .10f
+                }
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
@@ -365,16 +409,19 @@ private fun GlassSlider(
                     trackShape
                 )
         ) {
+            // The refraction field itself travels continuously across the glass lens.
             Box(
                 Modifier.fillMaxSize()
                     .clip(trackShape)
                     .background(
                         Brush.radialGradient(
-                            listOf(
-                                Color(0xFF9BCBFF).copy(.20f),
+                            colors = listOf(
+                                Color(0xFF9BCBFF).copy(.28f),
                                 Color.Transparent,
-                                IrisViolet.copy(.12f)
-                            )
+                                IrisViolet.copy(.15f)
+                            ),
+                            center = Offset(lensWidthPx * lightPosition, lensHeightPx * (1f - lightPosition) * .55f),
+                            radius = lensWidthPx * .72f
                         )
                     )
             )
