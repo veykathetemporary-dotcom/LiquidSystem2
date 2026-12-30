@@ -459,7 +459,7 @@ private fun GlassSlider(
         val travelWidth = (maxWidth - thumbWidth).coerceAtLeast(0.dp)
         val safeValue = animatedValue.coerceIn(0f, 1f)
         val thumbX = (travelWidth * safeValue).coerceIn(0.dp, travelWidth)
-        val fillWidth = (thumbWidth / 2 + travelWidth * safeValue).coerceIn(0.dp, maxWidth)
+        val fillWidth = (thumbWidth + travelWidth * safeValue).coerceIn(0.dp, maxWidth)
 
         Box(
             Modifier.align(Alignment.CenterStart)
@@ -488,7 +488,7 @@ private fun GlassSlider(
             Modifier.align(Alignment.CenterStart)
                 .offset(x = 0.dp)
                 .width(fillWidth)
-                .height(26.dp)
+                .height(30.dp)
                 .clip(trackShape)
                 .background(
                     Brush.horizontalGradient(
