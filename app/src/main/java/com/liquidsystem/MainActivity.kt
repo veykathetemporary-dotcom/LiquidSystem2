@@ -337,13 +337,7 @@ private fun GlassSwitch(
                     ),
                     thumbShape
                 )
-                .border(
-                    1.dp,
-                    Brush.horizontalGradient(
-                        listOf(LiquidBlue.copy(.58f), Color.White.copy(.26f), IrisViolet.copy(.48f))
-                    ),
-                    thumbShape
-                )
+                .border(1.dp, Color.White.copy(.20f), thumbShape)
         ) {
             // Animated refracted light moves through the lens instead of sitting as a static overlay.
             Box(
@@ -538,17 +532,7 @@ private fun GlassSlider(
                     ),
                     trackShape
                 )
-                .border(
-                    1.dp,
-                    Brush.horizontalGradient(
-                        listOf(
-                            LiquidBlue.copy(.58f),
-                            Color.White.copy(.25f),
-                            IrisViolet.copy(.48f)
-                        )
-                    ),
-                    trackShape
-                )
+                .border(1.dp, Color.White.copy(.20f), trackShape)
         ) {
             // The refraction field itself travels continuously across the glass lens.
             Box(
