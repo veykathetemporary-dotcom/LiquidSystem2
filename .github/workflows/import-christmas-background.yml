@@ -1,0 +1,35 @@
+name: Import Christmas background asset
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-christmas-background.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-background:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download the exact generated artwork
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          curl --fail --location --retry 3 \
+            "https://github.com/user-attachments/assets/a635556f-d241-46d5-b5ca-7849a0a1c95c" \
+            --output app/src/main/res/drawable-nodpi/christmas_background.png
+          file app/src/main/res/drawable-nodpi/christmas_background.png
+          test -s app/src/main/res/drawable-nodpi/christmas_background.png
+
+      - name: Commit the image asset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/res/drawable-nodpi/christmas_background.png
+          git commit -m "Add original Christmas background artwork"
+          git push
