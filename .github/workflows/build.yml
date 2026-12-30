@@ -11,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      LIQUID_SIGNING_CONFIGURED: ${{ secrets.LIQUID_KEYSTORE_BASE64 != '' && secrets.LIQUID_KEYSTORE_PASSWORD != '' && secrets.LIQUID_KEY_ALIAS != '' && secrets.LIQUID_KEY_PASSWORD != '' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -33,12 +35,12 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
       # Release signing is enabled only with the same persistent key on every run.
       - name: Prepare persistent signing key
-        if: ${{ secrets.LIQUID_KEYSTORE_BASE64 != '' && secrets.LIQUID_KEYSTORE_PASSWORD != '' && secrets.LIQUID_KEY_ALIAS != '' && secrets.LIQUID_KEY_PASSWORD != '' }}
+        if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         run: |
           echo "${{ secrets.LIQUID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/liquid-release.jks"
           test -s "$RUNNER_TEMP/liquid-release.jks"
       - name: Build signed update APK
-        if: ${{ secrets.LIQUID_KEYSTORE_BASE64 != '' && secrets.LIQUID_KEYSTORE_PASSWORD != '' && secrets.LIQUID_KEY_ALIAS != '' && secrets.LIQUID_KEY_PASSWORD != '' }}
+        if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         env:
           LIQUID_KEYSTORE_PATH: ${{ runner.temp }}/liquid-release.jks
           LIQUID_KEYSTORE_PASSWORD: ${{ secrets.LIQUID_KEYSTORE_PASSWORD }}
@@ -48,13 +50,13 @@ jobs:
           LIQUID_VERSION_NAME: 1.0.${{ github.run_number }}
         run: gradle --no-daemon :app:assembleRelease
       - name: Upload signed update APK
-        if: ${{ secrets.LIQUID_KEYSTORE_BASE64 != '' && secrets.LIQUID_KEYSTORE_PASSWORD != '' && secrets.LIQUID_KEY_ALIAS != '' && secrets.LIQUID_KEY_PASSWORD != '' }}
+        if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: LiquidSystem-update-apk
           path: app/build/outputs/apk/release/app-release.apk
       - name: Publish direct update APK
-        if: ${{ secrets.LIQUID_KEYSTORE_BASE64 != '' && secrets.LIQUID_KEYSTORE_PASSWORD != '' && secrets.LIQUID_KEY_ALIAS != '' && secrets.LIQUID_KEY_PASSWORD != '' }}
+        if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: update-${{ github.run_number }}
