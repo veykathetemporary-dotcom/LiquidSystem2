@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
         window.attributes = window.attributes.apply {
             preferredRefreshRate = 120f
         }
-        setContent { LiquidPlayground() }
+        setContent { BasicLiquidDashboard() }
     }
 }
 
