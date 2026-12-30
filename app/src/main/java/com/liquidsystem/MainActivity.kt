@@ -174,6 +174,23 @@ private fun LiquidPlayground() {
                 },
                 label = "Liquid feature navigation"
             ) { destination ->
+            val motionBlurRadius by transition.animateFloat(
+                transitionSpec = { tween(durationMillis = 380) },
+                label = "navigation motion blur"
+            ) { state -> if (state == destination) 0f else 6f }
+            Box(
+                Modifier.fillMaxSize().graphicsLayer {
+                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && motionBlurRadius > 0.05f) {
+                        AndroidRenderEffect.createBlurEffect(
+                            motionBlurRadius,
+                            motionBlurRadius * 0.12f,
+                            android.graphics.Shader.TileMode.DECAL
+                        ).asComposeRenderEffect()
+                    } else {
+                        null
+                    }
+                }
+            ) {
             if (destination == null) {
             Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(dashboardScrollState).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -238,6 +255,7 @@ private fun LiquidPlayground() {
                 }
             } else {
                 SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState)
+            }
             }
             }
         }
