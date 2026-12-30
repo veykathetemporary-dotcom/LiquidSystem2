@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.service.wallpaper.WallpaperService
-import android.view.Choreographer
 import android.view.SurfaceHolder
 
 private const val WALLPAPER_SHADER = """
@@ -57,13 +56,21 @@ private const val WALLPAPER_SHADER = """
 class LiquidWallpaperService : WallpaperService() {
     override fun onCreateEngine(): Engine = LiquidEngine()
 
-    private inner class LiquidEngine : Engine(), Choreographer.FrameCallback {
+    private inner class LiquidEngine : Engine() {
         private val handler = Handler(Looper.getMainLooper())
         private var shader: RuntimeShader? = null
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private var visible = false
         private var startNanos = 0L
         private var framePosted = false
+        private val frameLoop = object : Runnable {
+            override fun run() {
+                framePosted = false
+                if (!visible) return
+                drawFrame()
+                scheduleFrame()
+            }
+        }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
@@ -73,6 +80,7 @@ class LiquidWallpaperService : WallpaperService() {
                 paint.shader = shader
             }
             drawFrame()
+            if (visible) scheduleFrame()
         }
 
         override fun onVisibilityChanged(isVisible: Boolean) {
@@ -91,21 +99,14 @@ class LiquidWallpaperService : WallpaperService() {
             super.onSurfaceDestroyed(holder)
         }
 
-        override fun doFrame(frameTimeNanos: Long) {
-            framePosted = false
-            if (!visible) return
-            drawFrame()
-            scheduleFrame()
-        }
-
         private fun scheduleFrame() {
             if (!visible || framePosted) return
             framePosted = true
-            Choreographer.getInstance().postFrameCallback(this)
+            handler.postDelayed(frameLoop, 33L)
         }
 
         private fun stopFrames() {
-            if (framePosted) Choreographer.getInstance().removeFrameCallback(this)
+            handler.removeCallbacks(frameLoop)
             framePosted = false
         }
 
