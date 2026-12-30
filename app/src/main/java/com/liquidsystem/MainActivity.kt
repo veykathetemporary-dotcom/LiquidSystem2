@@ -161,40 +161,58 @@ private fun GlassSwitch(
     hazeState: HazeState,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    val progress by animateFloatAsState(if (checked) 1f else 0f, tween(220), label = "switch progress")
-    val thumbOffset by animateDpAsState(if (checked) 31.dp else 3.dp, tween(220), label = "switch thumb")
-    val tint = androidx.compose.ui.graphics.lerp(Color(0xFF344052), LiquidBlue, progress)
+    val progress by animateFloatAsState(if (checked) 1f else 0f, tween(240), label = "switch progress")
+    val thumbOffset by animateDpAsState(if (checked) 34.dp else 3.dp, tween(240), label = "switch thumb")
+    val tint = androidx.compose.ui.graphics.lerp(Color(0xFF202A3A), LiquidBlue, progress)
     val shape = RoundedCornerShape(50)
 
     Box(
         modifier = Modifier.size(width = 62.dp, height = 36.dp)
             .hazeEffect(
                 state = hazeState,
-                style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 24.dp, noiseFactor = 0f)
+                style = HazeStyle(backgroundColor = Color.Transparent, tint = null, blurRadius = 26.dp, noiseFactor = 0f)
             )
             .semantics { role = Role.Switch }
             .clickable { onCheckedChange(!checked) }
             .background(
-                Brush.linearGradient(listOf(tint.copy(alpha = .30f), Color.White.copy(alpha = .045f))),
+                Brush.horizontalGradient(
+                    listOf(tint.copy(alpha = .34f), Color.White.copy(alpha = .055f), tint.copy(alpha = .20f))
+                ),
                 shape
             )
-            .border(1.dp, Color.White.copy(alpha = if (checked) .42f else .22f), shape)
+            .border(1.dp, Color.White.copy(alpha = if (checked) .34f else .18f), shape)
     ) {
+        // Translucent blurred glass toggle: no white plastic fill or decorative shine.
         Box(
-            Modifier.align(Alignment.CenterStart).offset(x = thumbOffset)
-                .size(27.dp).shadow(7.dp, CircleShape)
+            Modifier.align(Alignment.CenterStart)
+                .offset(x = thumbOffset)
+                .size(25.dp)
+                .hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(
+                        backgroundColor = Color.Transparent,
+                        tint = null,
+                        blurRadius = 22.dp,
+                        noiseFactor = 0f
+                    )
+                )
+                .shadow(5.dp, CircleShape)
                 .background(
-                    Brush.linearGradient(listOf(Color.White.copy(.96f), Color(0xFFB8D7FF).copy(.72f))),
+                    Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(.34f),
+                            Color(0xFFBBD8FF).copy(.20f),
+                            Color(0xFF789ED8).copy(.16f)
+                        )
+                    ),
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(.9f), CircleShape)
-        ) {
-            Box(
-                Modifier.align(Alignment.TopCenter).padding(top = 3.dp)
-                    .size(width = 12.dp, height = 4.dp)
-                    .background(Color.White.copy(.78f), RoundedCornerShape(50))
-            )
-        }
+                .border(
+                    1.dp,
+                    Color.White.copy(if (checked) .56f else .34f),
+                    CircleShape
+                )
+        )
     }
 }
 @Composable
@@ -205,38 +223,37 @@ private fun GlassSlider(
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
     val animatedValue by animateFloatAsState(value, tween(120), label = "liquid slider value")
-    val thumbSize = 36.dp
+    val thumbWidth = 48.dp
+    val thumbHeight = 27.dp
     val trackShape = RoundedCornerShape(50)
 
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth().height(56.dp)
             .onSizeChanged { widthPx = max(1, it.width).toFloat() }
             .pointerInput(widthPx) {
-                val thumbRadiusPx = thumbSize.toPx() / 2f
-                val travelPx = (widthPx - thumbSize.toPx()).coerceAtLeast(1f)
+                val halfThumbPx = thumbWidth.toPx() / 2f
+                val travelPx = (widthPx - thumbWidth.toPx()).coerceAtLeast(1f)
                 detectTapGestures { point ->
-                    onValueChange(((point.x - thumbRadiusPx) / travelPx).coerceIn(0f, 1f))
+                    onValueChange(((point.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
                 }
             }
             .pointerInput(widthPx) {
-                val thumbRadiusPx = thumbSize.toPx() / 2f
-                val travelPx = (widthPx - thumbSize.toPx()).coerceAtLeast(1f)
+                val halfThumbPx = thumbWidth.toPx() / 2f
+                val travelPx = (widthPx - thumbWidth.toPx()).coerceAtLeast(1f)
                 detectDragGestures { change, _ ->
                     change.consume()
-                    onValueChange(((change.position.x - thumbRadiusPx) / travelPx).coerceIn(0f, 1f))
+                    onValueChange(((change.position.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
                 }
             }
     ) {
-        val travelWidth = (maxWidth - thumbSize).coerceAtLeast(0.dp)
+        val travelWidth = (maxWidth - thumbWidth).coerceAtLeast(0.dp)
         val thumbX = travelWidth * animatedValue
-        val trackWidth = travelWidth
-        val fillWidth = trackWidth * animatedValue
+        val fillWidth = travelWidth * animatedValue
 
-        // Track and fill share the exact same inset bounds as the thumb's travel.
         Box(
             Modifier.align(Alignment.CenterStart)
-                .offset(x = thumbSize / 2)
-                .width(trackWidth)
+                .offset(x = thumbWidth / 2)
+                .width(travelWidth)
                 .height(30.dp)
                 .hazeEffect(
                     state = hazeState,
@@ -250,22 +267,20 @@ private fun GlassSlider(
                 .clip(trackShape)
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color.White.copy(.19f), Color.White.copy(.075f), Color.Black.copy(.13f))
+                        listOf(Color.White.copy(.17f), Color.White.copy(.065f), Color.Black.copy(.14f))
                     )
                 )
                 .border(
                     1.dp,
-                    Brush.verticalGradient(
-                        listOf(Color.White.copy(.42f), Color.White.copy(.13f))
-                    ),
+                    Color.White.copy(.22f),
                     trackShape
                 )
         )
 
-        // The colored liquid stays inside the track and ends exactly at the moving lens center.
+        // Fill is clipped to the rail and shares the thumb's exact center-to-center travel.
         Box(
             Modifier.align(Alignment.CenterStart)
-                .offset(x = thumbSize / 2)
+                .offset(x = thumbWidth / 2)
                 .width(fillWidth)
                 .height(26.dp)
                 .clip(trackShape)
@@ -278,26 +293,13 @@ private fun GlassSlider(
                         )
                     )
                 )
-        ) {
-            Box(
-                Modifier.fillMaxWidth().height(1.dp)
-                    .background(Color.White.copy(.36f))
-            )
-            Box(
-                Modifier.align(Alignment.CenterEnd).width(18.dp).fillMaxHeight()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(Color.Transparent, Color.White.copy(.20f))
-                        )
-                    )
-            )
-        }
+        )
 
-        // A translucent, backdrop-blurred glass lens rather than an opaque white knob.
+        // Wide, low-profile glass lens: deliberately pill-shaped, not circular.
         Box(
             Modifier.align(Alignment.CenterStart)
                 .offset(x = thumbX)
-                .size(thumbSize)
+                .size(width = thumbWidth, height = thumbHeight)
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
@@ -307,49 +309,23 @@ private fun GlassSlider(
                         noiseFactor = 0f
                     )
                 )
-                .shadow(9.dp, CircleShape)
+                .shadow(7.dp, RoundedCornerShape(50))
                 .background(
-                    Brush.linearGradient(
+                    Brush.verticalGradient(
                         listOf(
-                            Color.White.copy(.40f),
+                            Color.White.copy(.34f),
                             Color(0xFFBBD8FF).copy(.22f),
                             Color(0xFF7FAEFF).copy(.16f)
                         )
                     ),
-                    CircleShape
+                    RoundedCornerShape(50)
                 )
                 .border(
-                    1.25.dp,
-                    Brush.linearGradient(
-                        listOf(Color.White.copy(.92f), Color.White.copy(.34f), Color(0xFF9BC7FF).copy(.66f))
-                    ),
-                    CircleShape
+                    1.dp,
+                    Color.White.copy(.48f),
+                    RoundedCornerShape(50)
                 )
-        ) {
-            // Glass reflections: a curved-looking highlight and a faint inner glint.
-            Box(
-                Modifier.align(Alignment.TopCenter).padding(top = 5.dp)
-                    .size(width = 17.dp, height = 5.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(Color.Transparent, Color.White.copy(.88f), Color.Transparent)
-                        ),
-                        RoundedCornerShape(50)
-                    )
-                    .blur(1.dp)
-            )
-            Box(
-                Modifier.align(Alignment.Center).size(12.dp)
-                    .background(Color.White.copy(.08f), CircleShape)
-                    .border(0.7.dp, Color.White.copy(.20f), CircleShape)
-            )
-            Box(
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp)
-                    .size(width = 10.dp, height = 2.dp)
-                    .background(Color(0xFF9FC8FF).copy(.62f), RoundedCornerShape(50))
-                    .blur(1.dp)
-            )
-        }
+        )
     }
 }
 @Composable
