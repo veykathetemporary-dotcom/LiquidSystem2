@@ -30,6 +30,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
@@ -56,23 +61,29 @@ class MainActivity : ComponentActivity() {
 private fun LiquidPlayground() {
     var enabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
+    val hazeState = rememberHazeState()
 
     MaterialTheme {
         Box(
-            modifier = Modifier.fillMaxSize().background(
-                Brush.linearGradient(listOf(Void, Color(0xFF10172A), Color(0xFF090B13)))
-            )
+            modifier = Modifier.fillMaxSize().background(Void)
         ) {
+            // Haze captures this live background layer for the glass surfaces above it.
             Box(
-                Modifier.align(Alignment.TopEnd).offset(x = 75.dp, y = (-65).dp)
-                    .size(230.dp).background(IrisViolet.copy(alpha = 0.18f), RoundedCornerShape(100))
-                    .blur(65.dp)
-            )
-            Box(
-                Modifier.align(Alignment.CenterStart).offset(x = (-100).dp, y = 30.dp)
-                    .size(220.dp).background(LiquidBlue.copy(alpha = 0.18f), RoundedCornerShape(100))
-                    .blur(70.dp)
-            )
+                Modifier.fillMaxSize()
+                    .background(Brush.linearGradient(listOf(Void, Color(0xFF10172A), Color(0xFF090B13))))
+                    .hazeSource(hazeState)
+            ) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).offset(x = 75.dp, y = (-65).dp)
+                        .size(230.dp).background(IrisViolet.copy(alpha = 0.18f), RoundedCornerShape(100))
+                        .blur(65.dp)
+                )
+                Box(
+                    Modifier.align(Alignment.CenterStart).offset(x = (-100).dp, y = 30.dp)
+                        .size(220.dp).background(LiquidBlue.copy(alpha = 0.18f), RoundedCornerShape(100))
+                        .blur(70.dp)
+                )
+            }
 
             Column(
                 modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 22.dp, vertical = 30.dp),
@@ -104,18 +115,18 @@ private fun LiquidPlayground() {
                     Text("A first look at the Liquid visual language.", color = MutedText, fontSize = 14.sp)
                 }
 
-                GlassCard {
+                GlassCard(hazeState) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Liquid surface", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.height(5.dp))
                             Text("Translucent · dimensional · fluid", color = MutedText, fontSize = 12.sp)
                         }
-                        GlassSwitch(checked = enabled, onCheckedChange = { enabled = it })
+                        GlassSwitch(checked = enabled, hazeState = hazeState, onCheckedChange = { enabled = it })
                     }
                     Spacer(Modifier.height(22.dp))
                     Text("AMBIENT INTENSITY", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                    GlassSlider(value = intensity, onValueChange = { intensity = it })
+                    GlassSlider(value = intensity, hazeState = hazeState, onValueChange = { intensity = it })
                     Text("${(intensity * 100).toInt()}%", color = GlassHighlight, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
 
@@ -146,41 +157,53 @@ private fun LiquidPlayground() {
 }
 
 @Composable
-private fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun GlassSwitch(
+    checked: Boolean,
+    hazeState: HazeState,
+    onCheckedChange: (Boolean) -> Unit
+) {
     val progress by animateFloatAsState(if (checked) 1f else 0f, tween(220), label = "switch progress")
     val thumbOffset by animateDpAsState(if (checked) 31.dp else 3.dp, tween(220), label = "switch thumb")
     val tint = androidx.compose.ui.graphics.lerp(Color(0xFF344052), LiquidBlue, progress)
+    val shape = RoundedCornerShape(50)
 
     Box(
         modifier = Modifier.size(width = 62.dp, height = 36.dp)
+            .hazeEffect(
+                state = hazeState,
+                style = HazeStyle(backgroundColor = Color.Transparent, blurRadius = 24.dp, noiseFactor = 0f)
+            )
             .semantics { role = Role.Switch }
             .clickable { onCheckedChange(!checked) }
             .background(
-                Brush.linearGradient(listOf(tint.copy(alpha = .72f), Color(0xAA111827))),
-                RoundedCornerShape(50)
+                Brush.linearGradient(listOf(tint.copy(alpha = .30f), Color.White.copy(alpha = .045f))),
+                shape
             )
-            .border(1.dp, Color.White.copy(alpha = if (checked) .34f else .16f), RoundedCornerShape(50))
+            .border(1.dp, Color.White.copy(alpha = if (checked) .42f else .22f), shape)
     ) {
         Box(
             Modifier.align(Alignment.CenterStart).offset(x = thumbOffset)
                 .size(27.dp).shadow(7.dp, CircleShape)
                 .background(
-                    Brush.linearGradient(listOf(Color.White.copy(.98f), Color(0xFFB8D7FF).copy(.82f))),
+                    Brush.linearGradient(listOf(Color.White.copy(.96f), Color(0xFFB8D7FF).copy(.72f))),
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(.85f), CircleShape)
+                .border(1.dp, Color.White.copy(.9f), CircleShape)
         ) {
             Box(
                 Modifier.align(Alignment.TopCenter).padding(top = 3.dp)
                     .size(width = 12.dp, height = 4.dp)
-                    .background(Color.White.copy(.75f), RoundedCornerShape(50))
+                    .background(Color.White.copy(.78f), RoundedCornerShape(50))
             )
         }
     }
 }
-
 @Composable
-private fun GlassSlider(value: Float, onValueChange: (Float) -> Unit) {
+private fun GlassSlider(
+    value: Float,
+    hazeState: HazeState,
+    onValueChange: (Float) -> Unit
+) {
     var widthPx by remember { mutableFloatStateOf(1f) }
     val animatedValue by animateFloatAsState(value, tween(90), label = "slider value")
     val thumbSize = 25.dp
@@ -204,39 +227,36 @@ private fun GlassSlider(value: Float, onValueChange: (Float) -> Unit) {
         val thumbX = (maxWidth - thumbSize) * animatedValue
         val fillWidth = maxWidth * animatedValue
 
-        // The glow, fill and glass rail share one capsule geometry.
-        // Clipping after blur prevents the bloom from forming square ends.
+        // Real source-backed backdrop blur, clipped to a continuous capsule.
         Box(
-            Modifier.align(Alignment.CenterStart)
-                .width(fillWidth).height(10.dp)
-                .background(
-                    Brush.horizontalGradient(listOf(LiquidBlue.copy(.9f), IrisViolet.copy(.78f))),
-                    trackShape
+            Modifier.align(Alignment.Center).fillMaxWidth().height(14.dp)
+                .hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(backgroundColor = Color.Transparent, blurRadius = 20.dp, noiseFactor = 0f)
                 )
-                .blur(9.dp)
-                .clip(trackShape)
-        )
-
-        Box(
-            Modifier.align(Alignment.Center).fillMaxWidth().height(10.dp)
-                .background(Color.White.copy(.12f), trackShape)
-                .border(1.dp, Color.White.copy(.17f), trackShape)
+                .background(Color.White.copy(.075f), trackShape)
+                .border(1.dp, Color.White.copy(.25f), trackShape)
         )
 
         Box(
             Modifier.align(Alignment.CenterStart).width(fillWidth).height(10.dp)
                 .clip(trackShape)
-                .background(Brush.horizontalGradient(listOf(LiquidBlue, IrisViolet)))
+                .background(Brush.horizontalGradient(listOf(LiquidBlue.copy(.42f), IrisViolet.copy(.38f))))
         )
 
         Box(
             Modifier.align(Alignment.CenterStart).offset(x = thumbX)
-                .size(thumbSize).shadow(8.dp, CircleShape)
+                .size(thumbSize)
+                .hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(backgroundColor = Color.Transparent, blurRadius = 16.dp, noiseFactor = 0f)
+                )
+                .shadow(7.dp, CircleShape)
                 .background(
-                    Brush.linearGradient(listOf(Color.White, Color(0xFFB9D9FF), Color(0xFF7899EE))),
+                    Brush.linearGradient(listOf(Color.White.copy(.90f), Color(0xFF9FC8FF).copy(.62f))),
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(.92f), CircleShape)
+                .border(1.dp, Color.White.copy(.88f), CircleShape)
         ) {
             Box(
                 Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
@@ -246,16 +266,24 @@ private fun GlassSlider(value: Float, onValueChange: (Float) -> Unit) {
         }
     }
 }
-
 @Composable
-private fun GlassCard(content: @Composable ColumnScope.() -> Unit) {
+private fun GlassCard(
+    hazeState: HazeState,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(25.dp)
     Column(
         modifier = Modifier.fillMaxWidth()
-            .background(
-                Brush.linearGradient(listOf(Color(0x771A263B), Color(0x55101725))),
-                RoundedCornerShape(25.dp)
+            .hazeEffect(
+                state = hazeState,
+                style = HazeStyle(backgroundColor = Color.Transparent, blurRadius = 28.dp, noiseFactor = 0f)
             )
-            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.22f), Color.White.copy(.04f))), RoundedCornerShape(25.dp))
+            .background(Color.White.copy(alpha = .065f), shape)
+            .border(
+                1.dp,
+                Brush.linearGradient(listOf(Color.White.copy(.34f), Color.White.copy(.08f))),
+                shape
+            )
             .padding(20.dp),
         content = content
     )
