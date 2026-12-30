@@ -204,14 +204,14 @@ private fun LiquidPlayground() {
                 Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
                 }
             } else {
-                SystemUiScreen(hazeState, selectedSystemUiTab!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it })
+                SystemUiScreen(hazeState, selectedSystemUiTab!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle })
             }
         }
     }
 }
 
 @Composable
-private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit) {
+private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit) {
     val tabs = listOf(
         listOf("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
         listOf("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
@@ -271,10 +271,10 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
                 }
                 Spacer(Modifier.height(19.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("Duration", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Spacer(Modifier.weight(1f)); Text("${(duration * 1000).toInt()} ms", color = Color(0xFFB9D8C9), fontSize = 11.sp) }
-                Slider(value = duration, onValueChange = { duration = it }, valueRange = .15f..1f, colors = SliderDefaults.colors(thumbColor = Color(0xFFD8E9FF), activeTrackColor = LiquidBlue, inactiveTrackColor = Color.White.copy(.12f)))
+                GlassSlider(value = ((duration - .15f) / .85f).coerceIn(0f, 1f), hazeState = hazeState, onLensPosition = onSliderLensPosition, onMotion = onSliderMotion, onValueChange = { duration = .15f + it * .85f })
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("Motion intensity", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Spacer(Modifier.weight(1f)); Text("${(intensity * 100).toInt()}%", color = Color(0xFFB9D8C9), fontSize = 11.sp) }
-                Slider(value = intensity, onValueChange = { intensity = it }, colors = SliderDefaults.colors(thumbColor = Color(0xFFD8E9FF), activeTrackColor = LiquidBlue, inactiveTrackColor = Color.White.copy(.12f)))
+                GlassSlider(value = intensity, hazeState = hazeState, onLensPosition = onSliderLensPosition, onMotion = onSliderMotion, onValueChange = { intensity = it })
             }
             GlassCard(hazeState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
