@@ -263,7 +263,7 @@ private fun ChristmasBackdrop(modifier: Modifier = Modifier) {
         val farMountains = androidx.compose.ui.graphics.Path().apply { moveTo(0f, h*.49f); lineTo(w*.19f,h*.34f); lineTo(w*.31f,h*.46f); lineTo(w*.49f,h*.31f); lineTo(w*.67f,h*.47f); lineTo(w*.84f,h*.35f); lineTo(w,h*.48f); lineTo(w,h); lineTo(0f,h); close() }
         drawPath(farMountains, Brush.linearGradient(listOf(Color(0xFF1A3150), Color(0xFF0A1728)), start=Offset(0f,h*.3f), end=Offset(w,h)))
         val snowSlope = androidx.compose.ui.graphics.Path().apply { moveTo(0f,h*.72f); lineTo(w*.22f,h*.62f); lineTo(w*.45f,h*.70f); lineTo(w*.69f,h*.60f); lineTo(w,h*.68f); lineTo(w,h); lineTo(0f,h); close() }
-        drawPath(snowSlope, Brush.verticalGradient(listOf(Color(0xFF243B50), Color(0xFF101D2B)), start=Offset(0f,h*.6f), end=Offset(0f,h)))
+        drawPath(snowSlope, Brush.verticalGradient(listOf(Color(0xFF243B50), Color(0xFF101D2B)), startY=h*.6f, endY=h))
         // Distant fir forest
         for (i in 0..15) {
             val x = w * (i / 15f)
@@ -303,7 +303,7 @@ private fun ChristmasBackdrop(modifier: Modifier = Modifier) {
             val r=if(i%7==0) 2.8f else 1.1f+(i%3)*.45f
             drawCircle(Color.White.copy(if(i%7==0).52f else .24f),r,Offset(x,y))
         }
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color(0xFF050A12).copy(.32f)),start=Offset(0f,h*.62f),end=Offset(0f,h)))
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color(0xFF050A12).copy(.32f)),startY=h*.62f,endY=h))
     }
 }
 
