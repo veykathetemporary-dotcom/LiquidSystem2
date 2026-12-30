@@ -597,6 +597,7 @@ private data class SnowParticle(
 @Composable
 private fun ChristmasSnowfall(hitboxes: List<Rect>, modifier: Modifier = Modifier) {
     val particles = remember { mutableStateListOf<SnowParticle>() }
+    val latestHitboxes by rememberUpdatedState(hitboxes)
     var widthPx by remember { mutableFloatStateOf(1f) }
     var heightPx by remember { mutableFloatStateOf(1f) }
     var seedCounter by remember { mutableIntStateOf(0) }
@@ -626,7 +627,7 @@ private fun ChristmasSnowfall(hitboxes: List<Rect>, modifier: Modifier = Modifie
                 p.vy = (p.vy + gravity * dt).coerceAtMost(270f * scale)
                 p.x += (p.vx + kotlin.math.sin(now / 1_000_000_000f * 1.8f + p.seed) * 13f) * dt
                 p.y += p.vy * dt
-                val hit = hitboxes.firstOrNull { b ->
+                val hit = latestHitboxes.firstOrNull { b ->
                     p.x >= b.left + p.radius && p.x <= b.right - p.radius &&
                         oldY + p.radius <= b.top && p.y + p.radius >= b.top
                 }
