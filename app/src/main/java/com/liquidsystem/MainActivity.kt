@@ -38,7 +38,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.Color
@@ -119,7 +118,7 @@ private fun LiquidPlayground() {
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderVelocity by remember { mutableFloatStateOf(0f) }
     var sliderWrinkle by remember { mutableFloatStateOf(0f) }
-    val snowHitboxes = remember { mutableStateListOf<SnowSurface?>(null, null) }
+    val snowAnchors = remember { mutableStateListOf<CardSnowAnchor?>(null, null) }
     val distortionShader = remember {
         if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null
     }
@@ -594,84 +593,89 @@ private fun GlassCard(
 
 
 @Composable
-private fun ChristmasSnowCaps(surfaces: List<SnowSurface>, modifier: Modifier = Modifier) {
+private fun ChristmasSnowCaps(
+    anchors: List<CardSnowAnchor>,
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier = modifier) {
-        val capHeight = 19.dp.toPx()
-        val edgeOverlap = 5.dp.toPx()
-        surfaces.forEachIndexed { index, surface ->
-            val bounds = surface.bounds
-            val corner = surface.cornerRadius.coerceAtMost(minOf(bounds.width, bounds.height) / 2f)
-            val left = bounds.left + corner * .72f
-            val right = bounds.right - corner * .72f
-            if (right <= left) return@forEachIndexed
+        val capHeight = 25.dp.toPx()
+        val edgeOverlap = 7.dp.toPx()
+        val shadowDrop = 2.2.dp.toPx()
 
-            // Each card gets its own attached snow cap, anchored to that card's top edge.
-            // The broad connected curves read as one heavy, soft clump rather than particles.
+        anchors.forEach { anchor ->
+            val bounds = anchor.bounds
+            val corner = anchor.cornerRadius.coerceAtMost(minOf(bounds.width, bounds.height) / 2f)
+            // Stop at the straight section of the rounded card edge, not across its curved corners.
+            val left = bounds.left + corner
+            val right = bounds.right - corner
+            if (right <= left) return@forEach
+
             val width = right - left
             val top = bounds.top
-            val path = Path().apply {
-                moveTo(left, top + edgeOverlap)
+
+            fun snowBank(verticalOffset: Float): Path = Path().apply {
+                moveTo(left, top + edgeOverlap + verticalOffset)
                 cubicTo(
-                    left + width * .06f, top - capHeight * .05f,
-                    left + width * .10f, top - capHeight * .86f,
-                    left + width * .20f, top - capHeight * .72f
+                    left + width * .07f, top + edgeOverlap - capHeight * .05f + verticalOffset,
+                    left + width * .09f, top - capHeight * .76f + verticalOffset,
+                    left + width * .23f, top - capHeight * .70f + verticalOffset
                 )
                 cubicTo(
-                    left + width * .29f, top - capHeight * .60f,
-                    left + width * .31f, top - capHeight * 1.12f,
-                    left + width * .43f, top - capHeight * .94f
+                    left + width * .34f, top - capHeight * .64f + verticalOffset,
+                    left + width * .35f, top - capHeight * 1.08f + verticalOffset,
+                    left + width * .49f, top - capHeight * .91f + verticalOffset
                 )
                 cubicTo(
-                    left + width * .54f, top - capHeight * .76f,
-                    left + width * .56f, top - capHeight * .48f,
-                    left + width * .66f, top - capHeight * .66f
+                    left + width * .61f, top - capHeight * .76f + verticalOffset,
+                    left + width * .63f, top - capHeight * .54f + verticalOffset,
+                    left + width * .75f, top - capHeight * .67f + verticalOffset
                 )
                 cubicTo(
-                    left + width * .77f, top - capHeight * .88f,
-                    left + width * .80f, top - capHeight * .38f,
-                    right, top + edgeOverlap
+                    left + width * .87f, top - capHeight * .78f + verticalOffset,
+                    left + width * .91f, top - capHeight * .25f + verticalOffset,
+                    right, top + edgeOverlap + verticalOffset
                 )
-                lineTo(right, top + edgeOverlap + 3.dp.toPx())
-                lineTo(left, top + edgeOverlap + 3.dp.toPx())
+                lineTo(right, top + edgeOverlap + 2.dp.toPx() + verticalOffset)
+                lineTo(left, top + edgeOverlap + 2.dp.toPx() + verticalOffset)
                 close()
             }
 
-            // A subtle cool shadow makes the snow feel thick and seated on the glass.
+            // A separate offset shadow gives the mound a visible contact edge on the glass.
             drawPath(
-                path = path,
-                color = Color(0xFF8FB9E8).copy(alpha = .20f),
-                style = androidx.compose.ui.graphics.drawscope.Fill
+                path = snowBank(shadowDrop),
+                color = Color(0xFF789BC2).copy(alpha = .30f)
             )
             drawPath(
-                path = path,
+                path = snowBank(0f),
                 brush = Brush.verticalGradient(
                     colors = listOf(
                         Color(0xFFFFFFFF),
-                        Color(0xFFF0F7FF),
-                        Color(0xFFDCEBFA).copy(alpha = .96f)
+                        Color(0xFFF4F8FF),
+                        Color(0xFFE0ECF9)
                     ),
                     startY = top - capHeight,
-                    endY = top + edgeOverlap + 4.dp.toPx()
+                    endY = top + edgeOverlap + 3.dp.toPx()
                 )
             )
-            // A soft highlight follows the upper ridge of the snow.
+
+            // A restrained ridge highlight gives the snow volume without a shiny, plastic look.
             val ridge = Path().apply {
-                moveTo(left + width * .05f, top - capHeight * .12f)
+                moveTo(left + width * .09f, top - capHeight * .12f)
                 cubicTo(
-                    left + width * .18f, top - capHeight * .78f,
-                    left + width * .28f, top - capHeight * .45f,
-                    left + width * .40f, top - capHeight * .80f
+                    left + width * .20f, top - capHeight * .62f,
+                    left + width * .30f, top - capHeight * .46f,
+                    left + width * .42f, top - capHeight * .78f
                 )
                 cubicTo(
-                    left + width * .53f, top - capHeight * .66f,
-                    left + width * .66f, top - capHeight * .48f,
-                    left + width * .78f, top - capHeight * .62f
+                    left + width * .52f, top - capHeight * .76f,
+                    left + width * .65f, top - capHeight * .47f,
+                    left + width * .75f, top - capHeight * .59f
                 )
             }
             drawPath(
                 path = ridge,
-                color = Color.White.copy(alpha = .62f),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx())
+                color = Color.White.copy(alpha = .48f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
             )
         }
     }
