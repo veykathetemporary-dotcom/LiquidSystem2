@@ -2,6 +2,13 @@ package com.liquidsystem
 
 import android.content.Context
 import android.os.Build
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -63,15 +70,35 @@ internal fun SettingsScreen(hazeState:dev.chrisbanes.haze.HazeState,settings:Liq
    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(.065f)).border(1.dp,Color.White.copy(.14f),RoundedCornerShape(14.dp)).clickable{if(category!=null)onCategoryChange(null) else onBack()},contentAlignment=Alignment.Center){Icon(Icons.Default.ArrowBack,null,tint=Color.White)}
    Spacer(Modifier.width(13.dp)); Column { Text("LIQUID SYSTEM",color=Color(0xFFF5F8FF),fontSize=13.sp,fontWeight=FontWeight.Bold,letterSpacing=1.8.sp); Text(if(category==null)"CONTROL CENTRE" else "SETTINGS  /  "+category!!.uppercase(),color=Color(0xFF9BC9B7),fontSize=9.sp,letterSpacing=1.4.sp) }
   }
-  if(category==null) {
+  AnimatedContent(
+   targetState=category,
+   transitionSpec={
+    if(settings.reduceMotion || settings.transitionStyle=="Fade") {
+     fadeIn(tween(if(settings.reduceMotion)110 else 190)) togetherWith
+      fadeOut(tween(if(settings.reduceMotion)90 else 160))
+    } else {
+     val speed=settings.animationSpeed.coerceIn(.5f,1.5f)
+     val opening=targetState!=null
+     if(opening) {
+      (slideInHorizontally(tween((320f/speed).toInt())){it/5}+fadeIn(tween((240f/speed).toInt()))) togetherWith
+       (slideOutHorizontally(tween((240f/speed).toInt())){-it/9}+fadeOut(tween((200f/speed).toInt())))
+     } else {
+      (slideInHorizontally(tween((300f/speed).toInt())){-it/7}+fadeIn(tween((230f/speed).toInt()))) togetherWith
+       (slideOutHorizontally(tween((240f/speed).toInt())){it/6}+fadeOut(tween((190f/speed).toInt())))
+     }
+    }
+   },
+   label="Settings window navigation"
+  ) { activeCategory ->
+  if(activeCategory==null) {
    Column(verticalArrangement=Arrangement.spacedBy(6.dp)){Text("PERSONALISE",color=accent,fontSize=9.sp,letterSpacing=1.8.sp,fontWeight=FontWeight.Bold);Text("Settings",color=Color(0xFFF5F8FF),fontSize=32.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-.8).sp);Text("Make every layer feel like yours.",color=Color(0xFFA4AEC2),fontSize=13.sp)}
    GlassCard(hazeState){Box(Modifier.fillMaxWidth().height(116.dp).clip(RoundedCornerShape(19.dp)).background(Brush.linearGradient(listOf(Color(0xFF173B43),Color(0xFF263354),Color(0xFF44345A))))){Box(Modifier.align(Alignment.CenterEnd).size(145.dp).background(Brush.radialGradient(listOf(accent.copy(.38f),Color.Transparent)),CircleShape));Column(Modifier.align(Alignment.CenterStart).padding(17.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){Text("YOUR INTERFACE",color=Color.White.copy(.65f),fontSize=8.sp,letterSpacing=1.5.sp);Text("Shape the atmosphere.",color=Color.White,fontSize=19.sp,fontWeight=FontWeight.SemiBold);Text("Five studios · one fluid experience",color=Color.White.copy(.7f),fontSize=10.sp)}}}
    val cats=listOf(listOf("Appearance","Wallpaper, colour and glass surfaces","◈"),listOf("Animation & Performance","Motion, refresh rate and transitions","⌁"),listOf("Liquid Effects","Refraction, blur and reflections","✧"),listOf("System & Device","Device details and integration status","◉"),listOf("About Liquid System","Version, changes and acknowledgements","✳"))
    cats.forEach{item->GlassCard(hazeState){Row(Modifier.fillMaxWidth().clickable{onCategoryChange(item[0])},verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(accent.copy(.24f),Color(0xFF8065E8).copy(.17f)))).border(1.dp,Color.White.copy(.13f),RoundedCornerShape(15.dp)),contentAlignment=Alignment.Center){Text(item[2],color=accent,fontSize=23.sp)};Spacer(Modifier.width(13.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(item[0],color=Color(0xFFF5F8FF),fontSize=14.sp,fontWeight=FontWeight.SemiBold);Text(item[1],color=Color(0xFFA4AEC2),fontSize=10.sp)};Icon(Icons.Default.ChevronRight,null,tint=Color.White.copy(.65f))}}}
    Text("CHANGES APPLY LIVE · PREFERENCES SAVED ON THIS DEVICE",color=Color(0xFFA4AEC2).copy(.7f),fontSize=8.sp,letterSpacing=1.sp)
   } else {
-   Column(verticalArrangement=Arrangement.spacedBy(6.dp)){Text("SETTINGS STUDIO",color=accent,fontSize=9.sp,letterSpacing=1.8.sp,fontWeight=FontWeight.Bold);Text(category!!,color=Color(0xFFF5F8FF),fontSize=29.sp,fontWeight=FontWeight.SemiBold);Text("Changes are saved automatically on this device.",color=Color(0xFFA4AEC2),fontSize=12.sp)}
-   when(category) {
+   Column(verticalArrangement=Arrangement.spacedBy(6.dp)){Text("SETTINGS STUDIO",color=accent,fontSize=9.sp,letterSpacing=1.8.sp,fontWeight=FontWeight.Bold);Text(activeCategory!!,color=Color(0xFFF5F8FF),fontSize=29.sp,fontWeight=FontWeight.SemiBold);Text("Changes are saved automatically on this device.",color=Color(0xFFA4AEC2),fontSize=12.sp)}
+   when(activeCategory) {
     "Appearance"->{
      SettingsGroup(hazeState,"WALLPAPER & ATMOSPHERE"){SettingSlider("Wallpaper blur",settings.wallpaperBlur.toInt().toString()+" dp",settings.wallpaperBlur,0f,20f,accent){onSettingsChange(settings.copy(wallpaperBlur=it))};SettingSlider("Background dimming",(settings.backgroundDim*100).toInt().toString()+"%",settings.backgroundDim,0f,.65f,accent){onSettingsChange(settings.copy(backgroundDim=it))};SettingSlider("Glass transparency",(settings.glassTransparency*100).toInt().toString()+"%",settings.glassTransparency,.025f,.18f,accent){onSettingsChange(settings.copy(glassTransparency=it))}}
      SettingsGroup(hazeState,"ACCENT COLOUR"){Text("Choose the colour used for highlights and settings accents.",color=Color(0xFFA4AEC2),fontSize=11.sp);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){AccentColors.forEach{(name,color)->Column(Modifier.weight(1f).clickable{onSettingsChange(settings.copy(accent=name))},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)){Box(Modifier.size(37.dp).clip(CircleShape).background(color).border(if(settings.accent==name)2.dp else 1.dp,if(settings.accent==name)Color.White else Color.White.copy(.25f),CircleShape),contentAlignment=Alignment.Center){if(settings.accent==name)Icon(Icons.Default.Check,null,tint=Color(0xFF15202D))};Text(name,color=Color(0xFFA4AEC2),fontSize=9.sp)}}}}
@@ -110,6 +137,7 @@ internal fun SettingsScreen(hazeState:dev.chrisbanes.haze.HazeState,settings:Liq
      SettingsGroup(hazeState,"WHAT'S INCLUDED"){SettingInfo("Current release","Experimental UI preview");SettingInfo("Visual system","Liquid glass · winter wallpaper · motion");SettingInfo("Root integration","OneSU / KernelSU permission-gated bridge");SettingInfo("Credits","AndroidX Compose and Haze");Text("A consolidated third-party licence viewer has not yet been added.",color=Color(0xFFA4AEC2),fontSize=10.sp)}
     }
    }
+  }
   }
  }
  }
