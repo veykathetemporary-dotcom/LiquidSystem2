@@ -33,6 +33,15 @@ jobs:
         with:
           name: LiquidSystem-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      # Actions artifacts are ZIP-wrapped. Publish the APK itself as a Release asset.
+      - name: Publish direct debug APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-debug-${{ github.run_number }}
+          name: Liquid System APK build ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: app/build/outputs/apk/debug/app-debug.apk
       # Release signing is enabled only with the same persistent key on every run.
       - name: Prepare persistent signing key
         if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
