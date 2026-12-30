@@ -272,7 +272,7 @@ private fun liquidScreenDepth(screen: String?): Int = when {
 
 
 @Composable
-private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState), settings: LiquidSettings, onSettingsChange: (LiquidSettings) -> Unit {
+private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState, settings: LiquidSettings, onSettingsChange: (LiquidSettings) -> Unit) {
     val tabs = listOf(
         listOf("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
         listOf("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
