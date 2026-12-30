@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -66,6 +67,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import kotlin.math.max
 import kotlin.math.abs
+import kotlin.math.floor
 
 private val Void = Color(0xFF080A10)
 private val DeepGlass = Color(0xFF111827)
@@ -159,12 +161,16 @@ private fun LiquidPlayground() {
                 transitionSpec = {
                     val goingDeeper = liquidScreenDepth(targetState) > liquidScreenDepth(initialState)
                     if (goingDeeper) {
-                        (slideInHorizontally(tween(380)) { it / 5 } + fadeIn(tween(300))) togetherWith
-                            (slideOutHorizontally(tween(260)) { -it / 9 } + fadeOut(tween(220)))
+                        (slideInHorizontally(tween(380, easing = thirtyFpsEasing(380))) { it / 5 } +
+                            fadeIn(tween(300, easing = thirtyFpsEasing(300)))) togetherWith
+                            (slideOutHorizontally(tween(260, easing = thirtyFpsEasing(260))) { -it / 9 } +
+                                fadeOut(tween(220, easing = thirtyFpsEasing(220))))
                     } else {
-                        (slideInHorizontally(tween(340)) { -it / 7 } + fadeIn(tween(280))) togetherWith
-                            (slideOutHorizontally(tween(260)) { it / 6 } + fadeOut(tween(210)))
-                    }.using(androidx.compose.animation.SizeTransform(clip = false))
+                        (slideInHorizontally(tween(340, easing = thirtyFpsEasing(340))) { -it / 7 } +
+                            fadeIn(tween(280, easing = thirtyFpsEasing(280)))) togetherWith
+                            (slideOutHorizontally(tween(260, easing = thirtyFpsEasing(260))) { it / 6 } +
+                                fadeOut(tween(210, easing = thirtyFpsEasing(210))))
+                    }
                 },
                 label = "Liquid feature navigation"
             ) { destination ->
@@ -235,6 +241,13 @@ private fun LiquidPlayground() {
             }
             }
         }
+    }
+}
+
+private fun thirtyFpsEasing(durationMillis: Int): Easing {
+    val frameCount = (durationMillis / (1000f / 30f)).toInt().coerceAtLeast(1)
+    return Easing { fraction ->
+        (floor(fraction * frameCount) / frameCount).coerceIn(0f, 1f)
     }
 }
 
