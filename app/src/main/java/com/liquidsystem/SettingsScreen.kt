@@ -65,7 +65,7 @@ internal fun SettingsScreen(hazeState:dev.chrisbanes.haze.HazeState,settings:Liq
  val context= LocalContext.current
  val accent=AccentColors[settings.accent]?:AccentColors.getValue("Ice")
  CompositionLocalProvider(LocalSettingsHaze provides hazeState) {
- Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start=21.dp,end=21.dp,top=18.dp,bottom=36.dp),verticalArrangement=Arrangement.spacedBy(17.dp)) {
+ Column(Modifier.fillMaxSize().statusBarsPadding().padding(start=21.dp,end=21.dp,top=18.dp),verticalArrangement=Arrangement.spacedBy(17.dp)) {
   Row(verticalAlignment=Alignment.CenterVertically) {
    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(.065f)).border(1.dp,Color.White.copy(.14f),RoundedCornerShape(14.dp)).clickable{if(category!=null)onCategoryChange(null) else onBack()},contentAlignment=Alignment.Center){Icon(Icons.Default.ArrowBack,null,tint=Color.White)}
    Spacer(Modifier.width(13.dp)); Column { Text("LIQUID SYSTEM",color=Color(0xFFF5F8FF),fontSize=13.sp,fontWeight=FontWeight.Bold,letterSpacing=1.8.sp); Text(if(category==null)"CONTROL CENTRE" else "SETTINGS  /  "+category!!.uppercase(),color=Color(0xFF9BC9B7),fontSize=9.sp,letterSpacing=1.4.sp) }
@@ -89,7 +89,13 @@ internal fun SettingsScreen(hazeState:dev.chrisbanes.haze.HazeState,settings:Liq
     }
    },
    label="Settings window navigation"
+  ,
+   modifier=Modifier.weight(1f).fillMaxWidth()
   ) { activeCategory ->
+  Column(
+   Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom=36.dp),
+   verticalArrangement=Arrangement.spacedBy(17.dp)
+  ) {
   if(activeCategory==null) {
    Column(verticalArrangement=Arrangement.spacedBy(6.dp)){Text("PERSONALISE",color=accent,fontSize=9.sp,letterSpacing=1.8.sp,fontWeight=FontWeight.Bold);Text("Settings",color=Color(0xFFF5F8FF),fontSize=32.sp,fontWeight=FontWeight.SemiBold,letterSpacing=(-.8).sp);Text("Make every layer feel like yours.",color=Color(0xFFA4AEC2),fontSize=13.sp)}
    GlassCard(hazeState){Box(Modifier.fillMaxWidth().height(116.dp).clip(RoundedCornerShape(19.dp)).background(Brush.linearGradient(listOf(Color(0xFF173B43),Color(0xFF263354),Color(0xFF44345A))))){Box(Modifier.align(Alignment.CenterEnd).size(145.dp).background(Brush.radialGradient(listOf(accent.copy(.38f),Color.Transparent)),CircleShape));Column(Modifier.align(Alignment.CenterStart).padding(17.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){Text("YOUR INTERFACE",color=Color.White.copy(.65f),fontSize=8.sp,letterSpacing=1.5.sp);Text("Shape the atmosphere.",color=Color.White,fontSize=19.sp,fontWeight=FontWeight.SemiBold);Text("Five studios · one fluid experience",color=Color.White.copy(.7f),fontSize=10.sp)}}}
@@ -137,6 +143,7 @@ internal fun SettingsScreen(hazeState:dev.chrisbanes.haze.HazeState,settings:Liq
      SettingsGroup(hazeState,"WHAT'S INCLUDED"){SettingInfo("Current release","Experimental UI preview");SettingInfo("Visual system","Liquid glass · winter wallpaper · motion");SettingInfo("Root integration","OneSU / KernelSU permission-gated bridge");SettingInfo("Credits","AndroidX Compose and Haze");Text("A consolidated third-party licence viewer has not yet been added.",color=Color(0xFFA4AEC2),fontSize=10.sp)}
     }
    }
+  }
   }
   }
  }
