@@ -696,9 +696,9 @@ private fun GlassSlider(
                 .background(
                     Brush.horizontalGradient(
                         listOf(
-                            LiquidBlue.copy(.68f),
-                            Color(0xFF5799F5).copy(.76f),
-                            IrisViolet.copy(.72f)
+                            Color(0xFFB9DCCB).copy(.46f),
+                            Color(0xFFE7F1E8).copy(.58f),
+                            Color(0xFFD6BD88).copy(.42f)
                         )
                     )
                 )
@@ -730,8 +730,8 @@ private fun GlassSlider(
                     Brush.verticalGradient(
                         listOf(
                             Color.White.copy(.27f),
-                            Color(0xFFBBD8FF).copy(.19f),
-                            Color(0xFF7FAEFF).copy(.13f)
+                            Color(0xFFD9E9DF).copy(.16f),
+                            Color(0xFFB9DCCB).copy(.12f)
                         )
                     ),
                     trackShape
