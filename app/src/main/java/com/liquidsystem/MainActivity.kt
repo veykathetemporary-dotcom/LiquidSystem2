@@ -1,5 +1,7 @@
 package com.liquidsystem
 
+// Internal build marker: update verification only; no runtime behavior change.
+
 import android.os.Bundle
 import android.os.Build
 import android.graphics.RuntimeShader
