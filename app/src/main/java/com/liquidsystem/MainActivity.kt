@@ -221,7 +221,7 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
     var animationStyle by remember(selectedTab) { mutableStateOf("Fluid") }
     var duration by remember(selectedTab) { mutableFloatStateOf(.55f) }
     var intensity by remember(selectedTab) { mutableFloatStateOf(.7f) }
-    val current = tabs.firstOrNull { it.first == selectedTab }
+    val current = tabs.firstOrNull { it[0] == selectedTab }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 34.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(14.dp)).clickable { if (selectedTab == "overview") onBack() else onSelectTab("overview") }, contentAlignment = Alignment.Center) { Text("‹", color = SoftWhite, fontSize = 27.sp) }
@@ -248,7 +248,7 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
             }
             Text("ANIMATION CONTROLS · UI PREVIEW", color = MutedText.copy(.7f), fontSize = 8.sp, letterSpacing = 1.3.sp)
         } else if (current != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("CUSTOMIZE", color = Color(0xFF9BC9B7), fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.SemiBold); Text(current.second, color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp); Text(current.third, color = MutedText, fontSize = 13.sp) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("CUSTOMIZE", color = Color(0xFF9BC9B7), fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.SemiBold); Text(current[1], color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp); Text(current[2], color = MutedText, fontSize = 13.sp) }
             GlassCard(hazeState) {
                 Text("MOTION PREVIEW", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(12.dp))
