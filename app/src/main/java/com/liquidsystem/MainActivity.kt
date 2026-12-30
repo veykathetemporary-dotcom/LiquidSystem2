@@ -146,7 +146,7 @@ private fun LiquidPlayground() {
     val distortionShader = remember { if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null }
     val distortionEffect = remember(distortionShader) { distortionShader?.let { AndroidRenderEffect.createRuntimeShaderEffect(it, "content").asComposeRenderEffect() } }
     val clock = rememberInfiniteTransition(label = "glass refraction")
-    val time by clock.animateFloat(0f, 6.28318f, infiniteRepeatable(tween(4200), repeatMode = RepeatMode.Restart), label = "refractive phase")
+    val time by clock.animateFloat(0f, 6.28318f, infiniteRepeatable(tween((4200f / settings.animationSpeed.coerceIn(.5f, 1.5f)).toInt()), repeatMode = RepeatMode.Restart), label = "refractive phase")
     SideEffect {
         distortionShader?.setFloatUniform("switchCenter", switchLensCenter.x, switchLensCenter.y)
         distortionShader?.setFloatUniform("sliderCenter", sliderLensCenter.x, sliderLensCenter.y)
@@ -157,13 +157,14 @@ private fun LiquidPlayground() {
         }
         distortionShader?.setFloatUniform("radius", 104f)
         distortionShader?.setFloatUniform("sliderVelocity", sliderVelocity)
-        distortionShader?.setFloatUniform("wrinkleAmount", sliderWrinkle * 4.5f)
+        distortionShader?.setFloatUniform("wrinkleAmount", sliderWrinkle * 4.5f * settings.motionIntensity * settings.reflection)
     }
     MaterialTheme {
       CompositionLocalProvider(
         LocalLiquidGlassOpacity provides settings.glassTransparency,
         LocalLiquidGlassBlur provides settings.glassBlur,
-        LocalLiquidHighlight provides settings.highlights
+        LocalLiquidHighlight provides settings.highlights,
+        LocalLiquidAccent provides (AccentColors[settings.accent] ?: AccentColors.getValue("Ice"))
       ) {
         Box(Modifier.fillMaxSize().background(Void)) {
             Image(
@@ -179,17 +180,23 @@ private fun LiquidPlayground() {
             AnimatedContent(
                 targetState = selectedSystemUiTab,
                 transitionSpec = {
-                    val goingDeeper = liquidScreenDepth(targetState) > liquidScreenDepth(initialState)
-                    if (goingDeeper) {
-                        (slideInHorizontally(tween(320)) { it / 5 } +
-                            fadeIn(tween(240))) togetherWith
-                            (slideOutHorizontally(tween(240)) { -it / 9 } +
-                                fadeOut(tween(200)))
+                    if (settings.reduceMotion || settings.transitionStyle == "Fade") {
+                        fadeIn(tween(if (settings.reduceMotion) 110 else 190)) togetherWith
+                            fadeOut(tween(if (settings.reduceMotion) 90 else 160))
                     } else {
-                        (slideInHorizontally(tween(300)) { -it / 7 } +
-                            fadeIn(tween(230))) togetherWith
-                            (slideOutHorizontally(tween(240)) { it / 6 } +
-                                fadeOut(tween(190)))
+                        val goingDeeper = liquidScreenDepth(targetState) > liquidScreenDepth(initialState)
+                        val speed = settings.animationSpeed.coerceIn(.5f, 1.5f)
+                        if (goingDeeper) {
+                            (slideInHorizontally(tween((320f / speed).toInt())) { it / 5 } +
+                                fadeIn(tween((240f / speed).toInt()))) togetherWith
+                                (slideOutHorizontally(tween((240f / speed).toInt())) { -it / 9 } +
+                                    fadeOut(tween((200f / speed).toInt())))
+                        } else {
+                            (slideInHorizontally(tween((300f / speed).toInt())) { -it / 7 } +
+                                fadeIn(tween((230f / speed).toInt()))) togetherWith
+                                (slideOutHorizontally(tween((240f / speed).toInt())) { it / 6 } +
+                                    fadeOut(tween((190f / speed).toInt())))
+                        }
                     }
                 },
                 label = "Liquid feature navigation"
@@ -484,7 +491,7 @@ private fun GlassSwitch(
         animationSpec = infiniteRepeatable(tween(2600), repeatMode = RepeatMode.Reverse),
         label = "switch light movement"
     )
-    val tint = androidx.compose.ui.graphics.lerp(Color(0xFF202A3A), LiquidBlue, progress)
+    val tint = androidx.compose.ui.graphics.lerp(Color(0xFF202A3A), LocalLiquidAccent.current, progress)
     val shape = RoundedCornerShape(50)
     val thumbShape = RoundedCornerShape(50)
     val density = LocalDensity.current
@@ -702,8 +709,8 @@ private fun GlassSlider(
                 .background(
                     Brush.horizontalGradient(
                         listOf(
-                            LiquidBlue.copy(.68f),
-                            Color(0xFF5799F5).copy(.76f),
+                            LocalLiquidAccent.current.copy(.68f),
+                            LocalLiquidAccent.current.copy(.76f),
                             IrisViolet.copy(.72f)
                         )
                     )
