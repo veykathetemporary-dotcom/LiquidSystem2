@@ -11,3 +11,5 @@ Build output: `app/build/outputs/apk/debug/LiquidSystem.apk`
 
 ## Current scope
 This is the first UI foundation/playground, not a system-wide Samsung modification or LSPosed module. It is a standalone Android app used to establish and test the visual language.
+
+<!-- permanent-signing-build-trigger -->
