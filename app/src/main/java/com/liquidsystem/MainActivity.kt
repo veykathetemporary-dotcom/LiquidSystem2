@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -161,10 +162,19 @@ private fun GlassSwitch(
     hazeState: HazeState,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    val progress by animateFloatAsState(if (checked) 1f else 0f, tween(240), label = "switch progress")
-    val thumbOffset by animateDpAsState(if (checked) 34.dp else 3.dp, tween(240), label = "switch thumb")
+    val progress by animateFloatAsState(
+        if (checked) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 360f),
+        label = "viscous switch progress"
+    )
+    val thumbOffset by animateDpAsState(
+        if (checked) 11.dp else 3.dp,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 360f),
+        label = "viscous switch thumb"
+    )
     val tint = androidx.compose.ui.graphics.lerp(Color(0xFF202A3A), LiquidBlue, progress)
     val shape = RoundedCornerShape(50)
+    val thumbShape = RoundedCornerShape(50)
 
     Box(
         modifier = Modifier.size(width = 62.dp, height = 36.dp)
@@ -182,39 +192,62 @@ private fun GlassSwitch(
             )
             .border(1.dp, Color.White.copy(alpha = if (checked) .34f else .18f), shape)
     ) {
-        // Translucent blurred glass toggle: no white plastic fill or decorative shine.
+        // Same elongated 48:27 lens proportions as the slider thumb.
         Box(
             Modifier.align(Alignment.CenterStart)
                 .offset(x = thumbOffset)
-                .size(25.dp)
+                .size(width = 48.dp, height = 27.dp)
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
                         backgroundColor = Color.Transparent,
                         tint = null,
-                        blurRadius = 22.dp,
+                        blurRadius = 24.dp,
                         noiseFactor = 0f
                     )
                 )
-                .shadow(5.dp, CircleShape)
+                .shadow(5.dp, thumbShape)
                 .background(
-                    Brush.linearGradient(
+                    Brush.verticalGradient(
                         listOf(
-                            Color.White.copy(.34f),
-                            Color(0xFFBBD8FF).copy(.20f),
-                            Color(0xFF789ED8).copy(.16f)
+                            Color.White.copy(.25f),
+                            Color(0xFFBBD8FF).copy(.17f),
+                            Color(0xFF789ED8).copy(.13f)
                         )
                     ),
-                    CircleShape
+                    thumbShape
                 )
+                // Cool/warm edge tint suggests light bending through a thick glass edge,
+                // without adding a glossy white streak.
                 .border(
                     1.dp,
-                    Color.White.copy(if (checked) .56f else .34f),
-                    CircleShape
+                    Brush.horizontalGradient(
+                        listOf(
+                            LiquidBlue.copy(.58f),
+                            Color.White.copy(.26f),
+                            IrisViolet.copy(.48f)
+                        )
+                    ),
+                    thumbShape
                 )
-        )
+        ) {
+            Box(
+                Modifier.fillMaxSize()
+                    .clip(thumbShape)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                Color(0xFF9BCBFF).copy(.20f),
+                                Color.Transparent,
+                                IrisViolet.copy(.12f)
+                            )
+                        )
+                    )
+            )
+        }
     }
 }
+
 @Composable
 private fun GlassSlider(
     value: Float,
@@ -222,7 +255,11 @@ private fun GlassSlider(
     onValueChange: (Float) -> Unit
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
-    val animatedValue by animateFloatAsState(value, tween(120), label = "liquid slider value")
+    val animatedValue by animateFloatAsState(
+        value,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f),
+        label = "viscous liquid slider value"
+    )
     val thumbWidth = 48.dp
     val thumbHeight = 27.dp
     val trackShape = RoundedCornerShape(50)
@@ -270,14 +307,9 @@ private fun GlassSlider(
                         listOf(Color.White.copy(.17f), Color.White.copy(.065f), Color.Black.copy(.14f))
                     )
                 )
-                .border(
-                    1.dp,
-                    Color.White.copy(.22f),
-                    trackShape
-                )
+                .border(1.dp, Color.White.copy(.22f), trackShape)
         )
 
-        // Fill is clipped to the rail and shares the thumb's exact center-to-center travel.
         Box(
             Modifier.align(Alignment.CenterStart)
                 .offset(x = thumbWidth / 2)
@@ -295,7 +327,8 @@ private fun GlassSlider(
                 )
         )
 
-        // Wide, low-profile glass lens: deliberately pill-shaped, not circular.
+        // Viscous, elongated lens. Haze supplies the live background blur;
+        // the tinted inner field and chromatic edge create a restrained refraction cue.
         Box(
             Modifier.align(Alignment.CenterStart)
                 .offset(x = thumbX)
@@ -309,23 +342,43 @@ private fun GlassSlider(
                         noiseFactor = 0f
                     )
                 )
-                .shadow(7.dp, RoundedCornerShape(50))
+                .shadow(7.dp, trackShape)
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color.White.copy(.34f),
-                            Color(0xFFBBD8FF).copy(.22f),
-                            Color(0xFF7FAEFF).copy(.16f)
+                            Color.White.copy(.27f),
+                            Color(0xFFBBD8FF).copy(.19f),
+                            Color(0xFF7FAEFF).copy(.13f)
                         )
                     ),
-                    RoundedCornerShape(50)
+                    trackShape
                 )
                 .border(
                     1.dp,
-                    Color.White.copy(.48f),
-                    RoundedCornerShape(50)
+                    Brush.horizontalGradient(
+                        listOf(
+                            LiquidBlue.copy(.58f),
+                            Color.White.copy(.25f),
+                            IrisViolet.copy(.48f)
+                        )
+                    ),
+                    trackShape
                 )
-        )
+        ) {
+            Box(
+                Modifier.fillMaxSize()
+                    .clip(trackShape)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                Color(0xFF9BCBFF).copy(.20f),
+                                Color.Transparent,
+                                IrisViolet.copy(.12f)
+                            )
+                        )
+                    )
+            )
+        }
     }
 }
 @Composable
