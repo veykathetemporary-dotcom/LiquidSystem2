@@ -153,7 +153,7 @@ private fun LiquidPlayground() {
     }
     MaterialTheme {
         Box(Modifier.fillMaxSize().background(Void)) {
-            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF07120F), Color(0xFF0A1420), Void, Color(0xFF101126)))).hazeSource(hazeState).graphicsLayer { distortionEffect?.let { renderEffect = it } }) {
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF32101A), Color(0xFF123522), Color(0xFF101F43), Color(0xFF32101A)))).hazeSource(hazeState).graphicsLayer { distortionEffect?.let { renderEffect = it } }) {
                 Box(Modifier.align(Alignment.TopEnd).offset(90.dp, (-90).dp).size(270.dp).background(Color(0xFF1E6650).copy(.25f), CircleShape).blur(78.dp))
                 Box(Modifier.align(Alignment.CenterStart).offset((-145).dp, 110.dp).size(280.dp).background(LiquidBlue.copy(.18f), CircleShape).blur(86.dp))
                 Box(Modifier.align(Alignment.BottomEnd).offset(100.dp, 110.dp).size(250.dp).background(Color(0xFFB88A4A).copy(.10f), CircleShape).blur(82.dp))
