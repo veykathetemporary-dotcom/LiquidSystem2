@@ -283,15 +283,20 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
     var duration by remember(selectedTab) { mutableFloatStateOf(.55f) }
     var intensity by remember(selectedTab) { mutableFloatStateOf(.7f) }
     val current = tabs.firstOrNull { it[0] == selectedTab }
+    // Settings owns its scrolling viewport. Keep it outside the System UI scroll
+    // container: nesting two fill-height verticalScroll layouts can trigger an
+    // infinite-height measurement exception and close the Activity.
+    if (selectedTab == "settings") {
+        SettingsScreen(hazeState, settings, onSettingsChange, onBack)
+        return
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 34.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(14.dp)).clickable { if (selectedTab == "overview") onBack() else onSelectTab("overview") }, contentAlignment = Alignment.Center) { Text("‹", color = SoftWhite, fontSize = 27.sp) }
             Spacer(Modifier.width(13.dp))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text("LIQUID SYSTEM", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp); Text("SYSTEM UI STUDIO", color = Color(0xFF9BC9B7), fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.5.sp) }
         }
-        if (selectedTab == "settings") {
-            SettingsScreen(hazeState, settings, onSettingsChange, onBack)
-        } else if (selectedTab == "overview") {
+        if (selectedTab == "overview") {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("System UI", color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp); Text("Choose an interface element to shape its motion and personality.", color = MutedText, fontSize = 13.sp, lineHeight = 19.sp) }
             GlassCard(hazeState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
