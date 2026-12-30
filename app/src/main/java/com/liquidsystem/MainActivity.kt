@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.Easing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -17,7 +16,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.infiniteRepeatable
@@ -67,7 +65,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import kotlin.math.max
 import kotlin.math.abs
-import kotlin.math.floor
 
 private val Void = Color(0xFF080A10)
 private val DeepGlass = Color(0xFF111827)
@@ -114,6 +111,10 @@ private const val LIQUID_DISTORTION_SHADER = """
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Ask Android for the display's 120 Hz mode when it is available.
+        window.attributes = window.attributes.apply {
+            preferredRefreshRate = 120f
+        }
         setContent { LiquidPlayground() }
     }
 }
@@ -161,36 +162,19 @@ private fun LiquidPlayground() {
                 transitionSpec = {
                     val goingDeeper = liquidScreenDepth(targetState) > liquidScreenDepth(initialState)
                     if (goingDeeper) {
-                        (slideInHorizontally(tween(380, easing = thirtyFpsEasing(380))) { it / 5 } +
-                            fadeIn(tween(300, easing = thirtyFpsEasing(300)))) togetherWith
-                            (slideOutHorizontally(tween(260, easing = thirtyFpsEasing(260))) { -it / 9 } +
-                                fadeOut(tween(220, easing = thirtyFpsEasing(220))))
+                        (slideInHorizontally(tween(320)) { it / 5 } +
+                            fadeIn(tween(240))) togetherWith
+                            (slideOutHorizontally(tween(240)) { -it / 9 } +
+                                fadeOut(tween(200)))
                     } else {
-                        (slideInHorizontally(tween(340, easing = thirtyFpsEasing(340))) { -it / 7 } +
-                            fadeIn(tween(280, easing = thirtyFpsEasing(280)))) togetherWith
-                            (slideOutHorizontally(tween(260, easing = thirtyFpsEasing(260))) { it / 6 } +
-                                fadeOut(tween(210, easing = thirtyFpsEasing(210))))
+                        (slideInHorizontally(tween(300)) { -it / 7 } +
+                            fadeIn(tween(230))) togetherWith
+                            (slideOutHorizontally(tween(240)) { it / 6 } +
+                                fadeOut(tween(190)))
                     }
                 },
                 label = "Liquid feature navigation"
             ) { destination ->
-            val motionBlurRadius by transition.animateFloat(
-                transitionSpec = { tween(durationMillis = 380) },
-                label = "navigation motion blur"
-            ) { state -> if (state == androidx.compose.animation.EnterExitState.Visible) 0f else 6f }
-            Box(
-                Modifier.fillMaxSize().graphicsLayer {
-                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && motionBlurRadius > 0.05f) {
-                        AndroidRenderEffect.createBlurEffect(
-                            motionBlurRadius,
-                            motionBlurRadius * 0.12f,
-                            android.graphics.Shader.TileMode.DECAL
-                        ).asComposeRenderEffect()
-                    } else {
-                        null
-                    }
-                }
-            ) {
             if (destination == null) {
             Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(dashboardScrollState).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -257,15 +241,7 @@ private fun LiquidPlayground() {
                 SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState)
             }
             }
-            }
         }
-    }
-}
-
-private fun thirtyFpsEasing(durationMillis: Int): Easing {
-    val frameCount = (durationMillis / (1000f / 30f)).toInt().coerceAtLeast(1)
-    return Easing { fraction ->
-        (floor(fraction * frameCount) / frameCount).coerceIn(0f, 1f)
     }
 }
 
