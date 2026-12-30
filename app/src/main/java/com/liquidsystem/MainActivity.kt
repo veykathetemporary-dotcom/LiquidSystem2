@@ -560,7 +560,7 @@ private fun GlassSlider(
         }
     }
 }
-private data class CardSnowAnchor(val bounds: Rect, val cornerRadius: Float)
+internal data class CardSnowAnchor(val bounds: Rect, val cornerRadius: Float)
 
 @Composable
 private fun GlassCard(
