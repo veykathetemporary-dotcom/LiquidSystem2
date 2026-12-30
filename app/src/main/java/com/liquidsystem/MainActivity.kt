@@ -136,6 +136,7 @@ private fun LiquidPlayground() {
     var selectedSettingsCategory by remember { mutableStateOf<String?>(null) }
     val appContext = androidx.compose.ui.platform.LocalContext.current
     var settings by remember { mutableStateOf(loadLiquidSettings(appContext)) }
+    var nowBar by remember { mutableStateOf(loadNowBarSettings(appContext)) }
     val dashboardScrollState = rememberScrollState()
     val systemUiScrollState = rememberScrollState()
     BackHandler(enabled = selectedSystemUiTab != null) {
@@ -267,7 +268,7 @@ private fun LiquidPlayground() {
                 Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
                 }
             } else {
-                SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState, settings, selectedSettingsCategory, { selectedSettingsCategory = it }) { next -> settings = next; saveLiquidSettings(appContext, next) }
+                SystemUiScreen(hazeState, destination!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it }, { sliderLensCenter = it }, { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, systemUiScrollState, settings, nowBar, { next -> nowBar = next; saveNowBarSettings(appContext, next) }, selectedSettingsCategory, { selectedSettingsCategory = it }) { next -> settings = next; saveLiquidSettings(appContext, next) }
             }
             }
         }
@@ -283,7 +284,7 @@ private fun liquidScreenDepth(screen: String?): Int = when {
 
 
 @Composable
-private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState, settings: LiquidSettings, selectedSettingsCategory: String?, onSettingsCategoryChange: (String?) -> Unit, onSettingsChange: (LiquidSettings) -> Unit) {
+private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit, onSliderLensPosition: (Offset) -> Unit, onSliderMotion: (Float, Float) -> Unit, scrollState: ScrollState, settings: LiquidSettings, nowBar: NowBarSettings, onNowBarChange: (NowBarSettings) -> Unit, selectedSettingsCategory: String?, onSettingsCategoryChange: (String?) -> Unit, onSettingsChange: (LiquidSettings) -> Unit) {
     val tabs = listOf(
         listOf("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
         listOf("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
@@ -326,6 +327,8 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
                 }
             }
             Text("ANIMATION CONTROLS · UI PREVIEW", color = MutedText.copy(.7f), fontSize = 8.sp, letterSpacing = 1.3.sp)
+        } else if (selectedTab == "nowbar") {
+            NowBarStudio(hazeState, nowBar, onNowBarChange, LocalLiquidAccent.current)
         } else if (current != null) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("CUSTOMIZE", color = Color(0xFF9BC9B7), fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.SemiBold); Text(current[1], color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp); Text(current[2], color = MutedText, fontSize = 13.sp) }
             GlassCard(hazeState) {
