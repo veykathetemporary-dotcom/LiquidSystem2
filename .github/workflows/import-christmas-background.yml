@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
           curl --fail --location --retry 3 \
-            "https://github.com/user-attachments/assets/a635556f-d241-46d5-b5ca-7849a0a1c95c" \
+            "https://github.com/user-attachments/assets/090ae34d-e5d2-4f79-858c-6708b4aecf97" \
             --output app/src/main/res/drawable-nodpi/christmas_background.png
           file app/src/main/res/drawable-nodpi/christmas_background.png
           test -s app/src/main/res/drawable-nodpi/christmas_background.png
