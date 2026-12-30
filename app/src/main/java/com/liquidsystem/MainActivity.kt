@@ -177,7 +177,7 @@ private fun LiquidPlayground() {
             val motionBlurRadius by transition.animateFloat(
                 transitionSpec = { tween(durationMillis = 380) },
                 label = "navigation motion blur"
-            ) { state -> if (state == destination) 0f else 6f }
+            ) { state -> if (state == androidx.compose.animation.EnterExitState.Visible) 0f else 6f }
             Box(
                 Modifier.fillMaxSize().graphicsLayer {
                     renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && motionBlurRadius > 0.05f) {
