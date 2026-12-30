@@ -51,6 +51,17 @@ jobs:
         run: |
           echo "${{ secrets.LIQUID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/liquid-release.jks"
           test -s "$RUNNER_TEMP/liquid-release.jks"
+      - name: Verify private signing key credentials
+        if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
+        env:
+          LIQUID_KEYSTORE_PATH: ${{ runner.temp }}/liquid-release.jks
+          LIQUID_KEYSTORE_PASSWORD: ${{ secrets.LIQUID_KEYSTORE_PASSWORD }}
+          LIQUID_KEY_ALIAS: ${{ secrets.LIQUID_KEY_ALIAS }}
+          LIQUID_KEY_PASSWORD: ${{ secrets.LIQUID_KEY_PASSWORD }}
+        run: |
+          keytool -certreq -alias "$LIQUID_KEY_ALIAS" -keystore "$LIQUID_KEYSTORE_PATH" -storepass:env LIQUID_KEYSTORE_PASSWORD -keypass:env LIQUID_KEY_PASSWORD -file "$RUNNER_TEMP/liquid-signing-check.csr" -noprompt
+          test -s "$RUNNER_TEMP/liquid-signing-check.csr"
+          rm -f "$RUNNER_TEMP/liquid-signing-check.csr"
       - name: Build signed update APK
         if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         env:
