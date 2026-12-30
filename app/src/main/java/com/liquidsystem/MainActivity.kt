@@ -771,7 +771,7 @@ private fun GlassSlider(
     }
 }
 @Composable
-private fun GlassCard(
+internal fun GlassCard(
     hazeState: HazeState,
     content: @Composable ColumnScope.() -> Unit
 ) {
