@@ -559,7 +559,6 @@ private fun GlassSlider(
         }
     }
 }
-@Composable
 private data class SnowSurface(val bounds: Rect, val cornerRadius: Float)
 
 @Composable
