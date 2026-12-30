@@ -6,6 +6,7 @@ import android.graphics.RuntimeShader
 import android.graphics.RenderEffect as AndroidRenderEffect
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateFloat
@@ -116,6 +117,9 @@ private fun LiquidPlayground() {
     var winterEnabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
     var selectedSystemUiTab by remember { mutableStateOf<String?>(null) }
+    BackHandler(enabled = selectedSystemUiTab != null) {
+        selectedSystemUiTab = if (selectedSystemUiTab == "overview") null else "overview"
+    }
     val hazeState = remember { HazeState() }
     var switchLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
