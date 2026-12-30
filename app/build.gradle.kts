@@ -12,8 +12,25 @@ android {
         applicationId = "com.liquidsystem"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = providers.environmentVariable("LIQUID_VERSION_CODE").orNull?.toIntOrNull() ?: 1
+        versionName = providers.environmentVariable("LIQUID_VERSION_NAME").orNull ?: "1.0"
+    }
+
+    signingConfigs {
+        create("release") {
+            val storePath = System.getenv("LIQUID_KEYSTORE_PATH")
+            if (!storePath.isNullOrBlank()) storeFile = file(storePath)
+            storePassword = System.getenv("LIQUID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("LIQUID_KEY_ALIAS")
+            keyPassword = System.getenv("LIQUID_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
     }
 
     compileOptions {
