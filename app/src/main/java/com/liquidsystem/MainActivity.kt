@@ -250,7 +250,7 @@ private fun LiquidPlayground() {
                 Spacer(Modifier.weight(1f))
                 Text("LIQUID SYSTEM  /  WINTER 01", color = MutedText.copy(alpha = .7f), fontSize = 10.sp, letterSpacing = 1.3.sp)
             }
-            ChristmasSnowfall(snowHitboxes.filterNotNull(), Modifier.fillMaxSize())
+            ChristmasSnowCaps(snowHitboxes.filterNotNull(), Modifier.fillMaxSize())
         }
     }
 }
@@ -593,224 +593,86 @@ private fun GlassCard(
 }
 
 
-private data class SnowParticle(
-    var x: Float,
-    var y: Float,
-    var vx: Float,
-    var vy: Float,
-    val radius: Float,
-    val seed: Float,
-    var rotation: Float,
-    val spin: Float,
-    val windResponse: Float,
-    val depth: Float,
-    val crystal: Boolean,
-    var settled: Boolean = false
-)
-
 @Composable
-private fun ChristmasSnowfall(surfaces: List<SnowSurface>, modifier: Modifier = Modifier) {
-    val particles = remember { mutableStateListOf<SnowParticle>() }
-    val latestSurfaces by rememberUpdatedState(surfaces)
-    var widthPx by remember { mutableFloatStateOf(1f) }
-    var heightPx by remember { mutableFloatStateOf(1f) }
-    var seedCounter by remember { mutableIntStateOf(0) }
-    var frameTick by remember { mutableLongStateOf(0L) }
+private fun ChristmasSnowCaps(surfaces: List<SnowSurface>, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val capHeight = 19.dp.toPx()
+        val edgeOverlap = 5.dp.toPx()
+        surfaces.forEachIndexed { index, surface ->
+            val bounds = surface.bounds
+            val corner = surface.cornerRadius.coerceAtMost(minOf(bounds.width, bounds.height) / 2f)
+            val left = bounds.left + corner * .72f
+            val right = bounds.right - corner * .72f
+            if (right <= left) return@forEachIndexed
 
-    LaunchedEffect(Unit) {
-        var lastFrame = 0L
-        var spawnTimer = 0f
-        while (true) {
-            val now = withFrameNanos { it }
-            val time = now / 1_000_000_000f
-            val dt = if (lastFrame == 0L) .016f else ((now - lastFrame) / 1_000_000_000f).coerceIn(0f, .04f)
-            lastFrame = now
-            spawnTimer += dt
+            // Each card gets its own attached snow cap, anchored to that card's top edge.
+            // The broad connected curves read as one heavy, soft clump rather than particles.
+            val width = right - left
+            val top = bounds.top
+            val path = Path().apply {
+                moveTo(left, top + edgeOverlap)
+                cubicTo(
+                    left + width * .06f, top - capHeight * .05f,
+                    left + width * .10f, top - capHeight * .86f,
+                    left + width * .20f, top - capHeight * .72f
+                )
+                cubicTo(
+                    left + width * .29f, top - capHeight * .60f,
+                    left + width * .31f, top - capHeight * 1.12f,
+                    left + width * .43f, top - capHeight * .94f
+                )
+                cubicTo(
+                    left + width * .54f, top - capHeight * .76f,
+                    left + width * .56f, top - capHeight * .48f,
+                    left + width * .66f, top - capHeight * .66f
+                )
+                cubicTo(
+                    left + width * .77f, top - capHeight * .88f,
+                    left + width * .80f, top - capHeight * .38f,
+                    right, top + edgeOverlap
+                )
+                lineTo(right, top + edgeOverlap + 3.dp.toPx())
+                lineTo(left, top + edgeOverlap + 3.dp.toPx())
+                close()
+            }
 
-            if (spawnTimer >= .065f && particles.size < 240) {
-                spawnTimer = 0f
-                seedCounter++
-                val seed = ((seedCounter * 137) % 997) / 997f
-                val scale = (widthPx / 420f).coerceIn(.8f, 1.45f)
-                // Three depth layers: tiny distant flakes, mid-sized crystals and rare foreground flakes.
-                val depth = when {
-                    seed < .70f -> .42f + seed / .70f * .22f
-                    seed < .95f -> .72f + (seed - .70f) / .25f * .18f
-                    else -> .94f + (seed - .95f) / .05f * .20f
-                }
-                val radius = (1.0f + depth * 4.7f) * scale
-                val isCrystal = seed > .69f && seed < .96f
-                particles.add(
-                    SnowParticle(
-                        x = -radius * 2f,
-                        y = seed * heightPx,
-                        vx = (42f + seed * 32f) * scale,
-                        vy = 7f + seed * 13f,
-                        radius = radius,
-                        seed = seed * 19.7f,
-                        rotation = seed * 360f,
-                        spin = (if (seed % 2f > .5f) 1f else -1f) * (18f + seed * 34f),
-                        windResponse = (1.65f - depth).coerceAtLeast(.28f),
-                        depth = depth,
-                        crystal = isCrystal
-                    )
+            // A subtle cool shadow makes the snow feel thick and seated on the glass.
+            drawPath(
+                path = path,
+                color = Color(0xFF8FB9E8).copy(alpha = .20f),
+                style = androidx.compose.ui.graphics.drawscope.Fill
+            )
+            drawPath(
+                path = path,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFFFFFFF),
+                        Color(0xFFF0F7FF),
+                        Color(0xFFDCEBFA).copy(alpha = .96f)
+                    ),
+                    startY = top - capHeight,
+                    endY = top + edgeOverlap + 4.dp.toPx()
+                )
+            )
+            // A soft highlight follows the upper ridge of the snow.
+            val ridge = Path().apply {
+                moveTo(left + width * .05f, top - capHeight * .12f)
+                cubicTo(
+                    left + width * .18f, top - capHeight * .78f,
+                    left + width * .28f, top - capHeight * .45f,
+                    left + width * .40f, top - capHeight * .80f
+                )
+                cubicTo(
+                    left + width * .53f, top - capHeight * .66f,
+                    left + width * .66f, top - capHeight * .48f,
+                    left + width * .78f, top - capHeight * .62f
                 )
             }
-
-            val scale = (widthPx / 420f).coerceIn(.8f, 1.45f)
-            val gravity = 225f * scale
-            // Slow, broad gusts are layered with faster turbulent eddies.
-            val gustEnvelope = .5f + .5f * kotlin.math.sin(time * .48f - .8f)
-            val gust = 34f + gustEnvelope * 76f
-            val iterator = particles.iterator()
-            while (iterator.hasNext()) {
-                val p = iterator.next()
-                if (p.settled) continue
-
-                val previousBottom = p.y + p.radius
-                val broadDrift = kotlin.math.sin(time * .72f + p.seed * .37f) * 15f
-                val turbulence = (
-                    kotlin.math.sin(time * 2.7f + p.seed * 1.9f) * 13f +
-                    kotlin.math.sin(time * 4.3f + p.seed * .73f) * 5.5f
-                ) * p.windResponse
-                val targetWind = (gust + broadDrift + turbulence) * p.windResponse
-                // Wind accelerates light flakes more; heavier foreground flakes resist gusts.
-                p.vx += (targetWind - p.vx) * (1.15f * dt)
-                p.vy += gravity * (1.08f - p.depth * .30f) * dt
-                p.vy = p.vy.coerceAtMost(315f * scale)
-                p.x += p.vx * dt
-                p.y += p.vy * dt
-                p.rotation = (p.rotation + p.spin * (0.55f + p.windResponse * .45f) * dt) % 360f
-
-                val surface = latestSurfaces.firstOrNull { candidate ->
-                    val b = candidate.bounds
-                    val r = candidate.cornerRadius.coerceAtMost(minOf(b.width, b.height) / 2f)
-                    if (p.x < b.left - p.radius || p.x > b.right + p.radius) {
-                        false
-                    } else {
-                        val centerX = p.x.coerceIn(b.left, b.right)
-                        val dx = when {
-                            centerX < b.left + r -> centerX - (b.left + r)
-                            centerX > b.right - r -> centerX - (b.right - r)
-                            else -> 0f
-                        }
-                        val topY = if (dx == 0f) b.top
-                            else b.top + r - kotlin.math.sqrt((r * r - dx * dx).coerceAtLeast(0f))
-                        previousBottom <= topY + p.radius * .30f &&
-                            p.y + p.radius >= topY &&
-                            p.x >= b.left && p.x <= b.right
-                    }
-                }
-
-                // Settled flakes provide a soft, irregular surface for later flakes to land on.
-                val restingFlake = particles.firstOrNull { other ->
-                    other !== p && other.settled &&
-                        kotlin.math.abs(other.x - p.x) < (other.radius + p.radius) * .72f &&
-                        p.y + p.radius >= other.y - other.radius * .55f &&
-                        previousBottom <= other.y + other.radius * .35f
-                }
-
-                if (surface != null) {
-                    val b = surface.bounds
-                    val r = surface.cornerRadius.coerceAtMost(minOf(b.width, b.height) / 2f)
-                    val xOnCard = p.x.coerceIn(b.left, b.right)
-                    val dx = when {
-                        xOnCard < b.left + r -> xOnCard - (b.left + r)
-                        xOnCard > b.right - r -> xOnCard - (b.right - r)
-                        else -> 0f
-                    }
-                    val topY = if (dx == 0f) b.top
-                        else b.top + r - kotlin.math.sqrt((r * r - dx * dx).coerceAtLeast(0f))
-                    p.y = topY - p.radius * .72f
-                    p.vy = 0f
-                    p.vx = 0f
-                    p.settled = true
-                } else if (restingFlake != null) {
-                    p.y = restingFlake.y - restingFlake.radius * .68f - p.radius * .72f
-                    p.vy = 0f
-                    p.vx = 0f
-                    p.settled = true
-                } else if (p.y > heightPx + p.radius || p.x > widthPx + p.radius * 2f) {
-                    iterator.remove()
-                }
-            }
-            frameTick++
-        }
-    }
-
-    Canvas(modifier = modifier.onSizeChanged {
-        widthPx = it.width.toFloat()
-        heightPx = it.height.toFloat()
-    }) {
-        val tick = frameTick
-        particles.forEach { p ->
-            drawSnowFlake(p.x, p.y, p.radius, p.seed, p.rotation, p.depth, p.crystal)
-        }
-    }
-}
-
-private fun DrawScope.drawSnowFlake(
-    x: Float,
-    y: Float,
-    radius: Float,
-    seed: Float,
-    rotation: Float,
-    depth: Float,
-    crystal: Boolean
-) {
-    val opacity = (.42f + depth * .52f).coerceIn(.42f, .94f)
-    rotate(rotation, pivot = Offset(x, y)) {
-        if (crystal) {
-            // Fine six-armed ice crystal with tiny side branches and a softly glowing core.
-            val arm = radius * 1.12f
-            for (i in 0 until 6) {
-                val angle = i * (Math.PI / 3.0).toFloat()
-                val dx = kotlin.math.cos(angle)
-                val dy = kotlin.math.sin(angle)
-                val endX = x + dx * arm
-                val endY = y + dy * arm
-                drawLine(Color(0xFFEAF6FF).copy(alpha = opacity), Offset(x, y), Offset(endX, endY), strokeWidth = (radius * .13f).coerceAtLeast(.65f))
-                val branchStart = .48f
-                val branchLength = radius * .34f
-                for (side in listOf(-1f, 1f)) {
-                    val bx = x + dx * arm * branchStart
-                    val by = y + dy * arm * branchStart
-                    val branchAngle = angle + side * .78f
-                    drawLine(
-                        Color(0xFFEAF6FF).copy(alpha = opacity * .88f),
-                        Offset(bx, by),
-                        Offset(bx + kotlin.math.cos(branchAngle) * branchLength, by + kotlin.math.sin(branchAngle) * branchLength),
-                        strokeWidth = (radius * .095f).coerceAtLeast(.55f)
-                    )
-                }
-            }
-            drawCircle(Color.White.copy(alpha = opacity), (radius * .16f).coerceAtLeast(.7f), Offset(x, y))
-        } else {
-            // Organic soft snow grains: varied asymmetrical lobes, never perfect circles.
-            val count = 7
-            val points = ArrayList<Offset>(count)
-            for (i in 0 until count) {
-                val angle = (i.toFloat() / count) * (Math.PI * 2.0).toFloat() + seed
-                val variation = .66f +
-                    .22f * kotlin.math.sin(seed * 1.7f + i * 2.13f) +
-                    .13f * kotlin.math.cos(seed * .8f + i * 3.7f)
-                points.add(Offset(
-                    x + kotlin.math.cos(angle) * radius * variation,
-                    y + kotlin.math.sin(angle) * radius * variation * .72f
-                ))
-            }
-            val path = Path()
-            val first = points.first()
-            val last = points.last()
-            path.moveTo((first.x + last.x) / 2f, (first.y + last.y) / 2f)
-            for (i in points.indices) {
-                val current = points[i]
-                val next = points[(i + 1) % count]
-                path.quadraticTo(current.x, current.y, (current.x + next.x) / 2f, (current.y + next.y) / 2f)
-            }
-            path.close()
-            drawPath(path, Color(0xFFE9F4FF).copy(alpha = opacity))
-            drawCircle(Color.White.copy(alpha = opacity * .22f), radius * .18f, Offset(x - radius * .22f, y - radius * .2f))
+            drawPath(
+                path = ridge,
+                color = Color.White.copy(alpha = .62f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx())
+            )
         }
     }
 }
