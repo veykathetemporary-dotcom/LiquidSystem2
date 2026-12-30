@@ -74,7 +74,7 @@ private fun LiquidPlayground() {
             )
 
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 30.dp),
+                modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 22.dp, vertical = 30.dp),
                 verticalArrangement = Arrangement.spacedBy(22.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
