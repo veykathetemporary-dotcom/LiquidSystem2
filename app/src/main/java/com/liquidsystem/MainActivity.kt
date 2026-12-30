@@ -190,7 +190,7 @@ private fun LiquidPlayground() {
                     Spacer(Modifier.width(12.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text("LIQUID SYSTEM", color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Text("WINTER MODULE", color = Color(0xFF9BC9B7), fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.8.sp) }
                     Spacer(Modifier.weight(1f))
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.11f), CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Default.Tune, null, tint = MutedText, modifier = Modifier.size(19.dp)) }
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.11f), CircleShape).clickable { selectedSystemUiTab = "settings" }, contentAlignment = Alignment.Center) { Icon(Icons.Default.Tune, null, tint = MutedText, modifier = Modifier.size(19.dp)) }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("A little more", color = MutedText, fontSize = 13.sp, letterSpacing = .4.sp)
@@ -270,7 +270,47 @@ private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: ()
             Spacer(Modifier.width(13.dp))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text("LIQUID SYSTEM", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp); Text("SYSTEM UI STUDIO", color = Color(0xFF9BC9B7), fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.5.sp) }
         }
-        if (selectedTab == "overview") {
+        if (selectedTab == "settings") {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("PREFERENCES", color = Color(0xFF9BC9B7), fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.SemiBold)
+                Text("Settings", color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp)
+                Text("App details and visual system information.", color = MutedText, fontSize = 13.sp)
+            }
+            GlassCard(hazeState) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF234C50), Color(0xFF17243A)))).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Bolt, null, tint = Color(0xFFD8F6E9), modifier = Modifier.size(21.dp)) }
+                    Spacer(Modifier.width(13.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Liquid System", color = SoftWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Winter module · UI preview", color = MutedText, fontSize = 11.sp)
+                    }
+                }
+            }
+            GlassCard(hazeState) {
+                Text("DISPLAY", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("High refresh-rate request", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text("Requests 120 Hz when supported by your device.", color = MutedText, fontSize = 10.sp)
+                    }
+                    Text("120 Hz", color = Color(0xFFB9D8C9), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Spacer(Modifier.height(15.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Wallpaper", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text("Christmas artwork · softly blurred background", color = MutedText, fontSize = 10.sp)
+                    }
+                    Text("ACTIVE", color = Color(0xFFB9D8C9), fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                }
+            }
+            GlassCard(hazeState) {
+                Text("ABOUT", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(10.dp))
+                Text("Liquid System is an experimental interface preview. Root-level system integration and module actions are not enabled in this UI build.", color = MutedText, fontSize = 11.sp, lineHeight = 17.sp)
+            }
+        } else if (selectedTab == "overview") {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("System UI", color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp); Text("Choose an interface element to shape its motion and personality.", color = MutedText, fontSize = 13.sp, lineHeight = 19.sp) }
             GlassCard(hazeState) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
