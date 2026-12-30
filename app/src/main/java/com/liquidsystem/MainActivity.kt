@@ -115,6 +115,7 @@ private fun LiquidPlayground() {
     var motionEnabled by remember { mutableStateOf(true) }
     var winterEnabled by remember { mutableStateOf(true) }
     var intensity by remember { mutableFloatStateOf(0.72f) }
+    var selectedSystemUiTab by remember { mutableStateOf<String?>(null) }
     val hazeState = remember { HazeState() }
     var switchLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
@@ -140,6 +141,7 @@ private fun LiquidPlayground() {
                 Box(Modifier.align(Alignment.CenterStart).offset((-145).dp, 110.dp).size(280.dp).background(LiquidBlue.copy(.18f), CircleShape).blur(86.dp))
                 Box(Modifier.align(Alignment.BottomEnd).offset(100.dp, 110.dp).size(250.dp).background(Color(0xFFB88A4A).copy(.10f), CircleShape).blur(82.dp))
             }
+            if (selectedSystemUiTab == null) {
             Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(45.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF234C50), Color(0xFF17243A)))).border(1.dp, Color(0xFFB9E6D8).copy(.22f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Bolt, null, tint = Color(0xFFD8F6E9), modifier = Modifier.size(23.dp)) }
@@ -186,12 +188,99 @@ private fun LiquidPlayground() {
                     DashboardModuleRow(hazeState, "Winter ambience", "Seasonal light and atmosphere", "✳", winterEnabled) { winterEnabled = it; masterEnabled = glassEnabled && motionEnabled && winterEnabled }
                 }
                 GlassCard(hazeState) {
+                    Row(Modifier.fillMaxWidth().clickable { selectedSystemUiTab = "overview" }, verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF315B82).copy(.45f), Color(0xFF55447F).copy(.35f)))).border(1.dp, Color.White.copy(.13f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Tune, null, tint = Color(0xFFD8E9FF), modifier = Modifier.size(21.dp)) }
+                        Spacer(Modifier.width(13.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("SYSTEM UI", color = SoftWhite, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.7.sp); Text("Shape the way your system moves.", color = MutedText, fontSize = 12.sp) }
+                        Text("›", color = SoftWhite, fontSize = 25.sp)
+                    }
+                }
+                GlassCard(hazeState) {
                     Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("AMBIENT LIGHT", color = MutedText, fontSize = 9.sp, letterSpacing = 1.6.sp); Text("Set the atmosphere", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }; Text("${(intensity * 100).toInt()}%", color = Color(0xFFC9E5D8), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                     Spacer(Modifier.height(12.dp))
                     GlassSlider(value = intensity, hazeState = hazeState, onLensPosition = { sliderLensCenter = it }, onMotion = { velocity, wrinkle -> sliderVelocity = velocity; sliderWrinkle = wrinkle }, onValueChange = { intensity = it })
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("SUBTLE", color = MutedText.copy(.75f), fontSize = 8.sp, letterSpacing = 1.sp); Text("RADIANT", color = MutedText.copy(.75f), fontSize = 8.sp, letterSpacing = 1.sp) }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 1.dp), verticalAlignment = Alignment.CenterVertically) { Text("LIQUID SYSTEM", color = MutedText.copy(.72f), fontSize = 9.sp, letterSpacing = 1.5.sp); Spacer(Modifier.weight(1f)); Text("MADE FOR THE MOMENT  ✳", color = Color(0xFF9DB9A9).copy(.75f), fontSize = 8.sp, letterSpacing = .8.sp) }
+
+            } else {
+                SystemUiScreen(hazeState, selectedSystemUiTab!!, { selectedSystemUiTab = null }, { selectedSystemUiTab = it })
+            }
+        }
+    }
+}
+
+@Composable
+private fun SystemUiScreen(hazeState: HazeState, selectedTab: String, onBack: () -> Unit, onSelectTab: (String) -> Unit) {
+    val tabs = listOf(
+        Triple("nowbar", "Now bar", "Live activities and glanceable updates", "◒"),
+        Triple("notifications", "Notifications", "Arrival, grouping and dismissal", "▤"),
+        Triple("screenshots", "Screenshots", "Capture feedback and save motion", "▧"),
+        Triple("recording", "Screen recording", "Recording controls and transitions", "◉")
+    )
+    var animationStyle by remember(selectedTab) { mutableStateOf("Fluid") }
+    var duration by remember(selectedTab) { mutableFloatStateOf(.55f) }
+    var intensity by remember(selectedTab) { mutableFloatStateOf(.7f) }
+    val current = tabs.firstOrNull { it.first == selectedTab }
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 21.dp, end = 21.dp, top = 18.dp, bottom = 34.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(.055f)).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(14.dp)).clickable { if (selectedTab == "overview") onBack() else onSelectTab("overview") }, contentAlignment = Alignment.Center) { Text("‹", color = SoftWhite, fontSize = 27.sp) }
+            Spacer(Modifier.width(13.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text("LIQUID SYSTEM", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp); Text("SYSTEM UI STUDIO", color = Color(0xFF9BC9B7), fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.5.sp) }
+        }
+        if (selectedTab == "overview") {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { Text("System UI", color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp); Text("Choose an interface element to shape its motion and personality.", color = MutedText, fontSize = 13.sp, lineHeight = 19.sp) }
+            GlassCard(hazeState) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("ANIMATION STUDIO", color = Color(0xFFB9D8C9), fontSize = 9.sp, letterSpacing = 1.5.sp); Text("Four parts. One fluid system.", color = SoftWhite, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Select a category to open its animation controls.", color = MutedText, fontSize = 11.sp) }
+                    Text("✳", color = Color(0xFFD6BD88), fontSize = 27.sp)
+                }
+            }
+            tabs.forEach { item ->
+                GlassCard(hazeState) {
+                    Row(Modifier.fillMaxWidth().clickable { onSelectTab(item.first) }, verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF315B82).copy(.40f), Color(0xFF8065E8).copy(.19f)))).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) { Text(item.fourth, color = Color(0xFFD8E9FF), fontSize = 22.sp) }
+                        Spacer(Modifier.width(13.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(item.second, color = SoftWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Text(item.third, color = MutedText, fontSize = 10.sp) }
+                        Text("›", color = Color(0xFFB9D8C9), fontSize = 25.sp)
+                    }
+                }
+            }
+            Text("ANIMATION CONTROLS · UI PREVIEW", color = MutedText.copy(.7f), fontSize = 8.sp, letterSpacing = 1.3.sp)
+        } else if (current != null) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("CUSTOMIZE", color = Color(0xFF9BC9B7), fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.SemiBold); Text(current.second, color = SoftWhite, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.7).sp); Text(current.third, color = MutedText, fontSize = 13.sp) }
+            GlassCard(hazeState) {
+                Text("MOTION PREVIEW", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(12.dp))
+                Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0xFF183B48), Color(0xFF1C2942), Color(0xFF302447)))).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(122.dp).background(Brush.radialGradient(listOf(Color(0xFF9BCBFF).copy(.23f), Color.Transparent)), CircleShape))
+                    Box(Modifier.width(if (selectedTab == "nowbar") 210.dp else 150.dp).height(if (selectedTab == "nowbar") 64.dp else 88.dp).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(.10f)).border(1.dp, Color.White.copy(.24f), RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) { Text(current.second.uppercase(), color = Color(0xFFD8E9FF), fontSize = 8.sp, letterSpacing = 1.3.sp); Text("Liquid motion", color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                    }
+                    Text("CONCEPT PREVIEW", Modifier.align(Alignment.BottomStart).padding(12.dp), color = MutedText, fontSize = 8.sp, letterSpacing = 1.2.sp)
+                }
+            }
+            GlassCard(hazeState) {
+                Text("ANIMATION STYLE", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf("Fluid", "Spring", "Smooth").forEach { style ->
+                        val active = animationStyle == style
+                        Box(Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(if (active) Color(0xFF4779A8).copy(.30f) else Color.White.copy(.045f)).border(1.dp, if (active) Color(0xFF9BCBFF).copy(.35f) else Color.White.copy(.09f), RoundedCornerShape(13.dp)).clickable { animationStyle = style }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) { Text(style, color = if (active) SoftWhite else MutedText, fontSize = 10.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal) }
+                    }
+                }
+                Spacer(Modifier.height(19.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) { Text("Duration", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Spacer(Modifier.weight(1f)); Text("${(duration * 1000).toInt()} ms", color = Color(0xFFB9D8C9), fontSize = 11.sp) }
+                Slider(value = duration, onValueChange = { duration = it }, valueRange = .15f..1f, colors = SliderDefaults.colors(thumbColor = Color(0xFFD8E9FF), activeTrackColor = LiquidBlue, inactiveTrackColor = Color.White.copy(.12f)))
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) { Text("Motion intensity", color = SoftWhite, fontSize = 13.sp, fontWeight = FontWeight.Medium); Spacer(Modifier.weight(1f)); Text("${(intensity * 100).toInt()}%", color = Color(0xFFB9D8C9), fontSize = 11.sp) }
+                Slider(value = intensity, onValueChange = { intensity = it }, colors = SliderDefaults.colors(thumbColor = Color(0xFFD8E9FF), activeTrackColor = LiquidBlue, inactiveTrackColor = Color.White.copy(.12f)))
+            }
+            GlassCard(hazeState) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text("MORE CONTROL", color = MutedText, fontSize = 9.sp, letterSpacing = 1.5.sp); Text("Fine-tune the feel", color = SoftWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Text("Additional animation options can live here.", color = MutedText, fontSize = 10.sp) }
+                    Text("⌁", color = Color(0xFFB9D8C9), fontSize = 25.sp)
+                }
             }
         }
     }
