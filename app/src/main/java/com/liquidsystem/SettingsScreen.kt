@@ -48,6 +48,7 @@ internal val AccentColors=mapOf("Ice" to Color(0xFF9ED7FF),"Mint" to Color(0xFF9
 internal val LocalLiquidGlassOpacity=compositionLocalOf{.065f}
 internal val LocalLiquidGlassBlur=compositionLocalOf{28f}
 internal val LocalLiquidHighlight=compositionLocalOf{.75f}
+internal val LocalLiquidAccent=compositionLocalOf{Color(0xFF9ED7FF)}
 
 @Composable
 internal fun SettingsScreen(hazeState:dev.chrisbanes.haze.HazeState,settings:LiquidSettings,onSettingsChange:(LiquidSettings)->Unit,onBack:()->Unit) {
