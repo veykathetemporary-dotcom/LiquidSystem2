@@ -100,7 +100,7 @@ internal fun SettingsScreen(hazeState:dev.chrisbanes.haze.HazeState,settings:Liq
       }
       Text("Uses the standard su interface supported by OneSU / KernelSU. Your root manager may show an authorization prompt. No system settings or files are changed by this check.",color=Color(0xFFA4AEC2),fontSize=10.sp,lineHeight=15.sp)
      }
-     SettingsGroup(hazeState,"MODULE INTEGRATION"){SettingStatus("Liquid System module","Not installed · module bridge is the next stage",false);Text("Root access and System UI hooking are separate capabilities. The LSPosed module will be developed after the root bridge is verified on your device.",color=Color(0xFFA4AEC2),fontSize=10.sp,lineHeight=15.sp)}
+     SettingsGroup(hazeState,"MODULE INTEGRATION"){SettingStatus("Liquid System module","Packaged · awaiting LSPosed load",false);Text("Modern LSPosed API 102 entry point is included. Initial scope: System UI and Android system server. Enable Liquid System in LSPosed after installing this build. No system hooks are active yet.",color=Color(0xFFA4AEC2),fontSize=10.sp,lineHeight=15.sp)}
      SettingsGroup(hazeState,"DEVICE COMPATIBILITY"){SettingStatus("Android compatibility","Android "+Build.VERSION.SDK_INT+" · app interface available",true);SettingInfo("Root interface","OneSU / KernelSU · su -c")}
     }
     else->{
