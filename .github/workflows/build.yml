@@ -49,12 +49,12 @@ jobs:
       - name: Prepare persistent signing key
         if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         run: |
-          echo "${{ secrets.LIQUID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/liquid-release.p12"
-          test -s "$RUNNER_TEMP/liquid-release.p12"
+          echo "${{ secrets.LIQUID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/liquid-release.jks"
+          test -s "$RUNNER_TEMP/liquid-release.jks"
       - name: Build signed update APK
         if: ${{ env.LIQUID_SIGNING_CONFIGURED == 'true' }}
         env:
-          LIQUID_KEYSTORE_PATH: ${{ runner.temp }}/liquid-release.p12
+          LIQUID_KEYSTORE_PATH: ${{ runner.temp }}/liquid-release.jks
           LIQUID_KEYSTORE_PASSWORD: ${{ secrets.LIQUID_KEYSTORE_PASSWORD }}
           LIQUID_KEY_ALIAS: ${{ secrets.LIQUID_KEY_ALIAS }}
           LIQUID_KEY_PASSWORD: ${{ secrets.LIQUID_KEY_PASSWORD }}
