@@ -558,7 +558,7 @@ private fun GlassCard(
     hazeState: HazeState,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(25.dp)
+    val shape = androidx.compose.ui.graphics.RectangleShape
     Column(
         modifier = Modifier.fillMaxWidth()
             .hazeEffect(
