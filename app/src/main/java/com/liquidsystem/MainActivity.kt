@@ -71,6 +71,8 @@ private const val LIQUID_DISTORTION_SHADER = """
     uniform float time;
     uniform float strength;
     uniform float radius;
+    uniform float sliderVelocity;
+    uniform float wrinkleAmount;
 
     float2 refractPoint(float2 point, float2 center) {
         float2 delta = point - center;
@@ -81,8 +83,12 @@ private const val LIQUID_DISTORTION_SHADER = """
         float edge = 1.0 - distanceFromCenter / radius;
         float lens = edge * edge * smoothstep(0.0, 0.18, edge);
         float ripple = sin(distanceFromCenter * 0.055 - time * 2.2) * 0.16;
-        float amount = strength * lens * (1.0 + ripple);
-        return point + (delta / distanceFromCenter) * amount;
+        float wrinkleWave = sin(distanceFromCenter * 0.72 - time * 5.0 + sliderVelocity * 1.8);
+        float wrinkles = wrinkleWave * wrinkleAmount * lens * smoothstep(0.0, 0.24, edge);
+        float directional = sliderVelocity * lens * 2.4;
+        float amount = strength * lens * (1.0 + ripple) + wrinkles;
+        float2 normal = delta / distanceFromCenter;
+        return point + normal * amount + float2(directional, 0.0);
     }
 
     half4 main(float2 coord) {
@@ -106,6 +112,8 @@ private fun LiquidPlayground() {
     val hazeState = remember { HazeState() }
     var switchLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
     var sliderLensCenter by remember { mutableStateOf(Offset(-1000f, -1000f)) }
+    var sliderVelocity by remember { mutableFloatStateOf(0f) }
+    var sliderWrinkle by remember { mutableFloatStateOf(0f) }
     val distortionShader = remember {
         if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LIQUID_DISTORTION_SHADER) else null
     }
@@ -128,6 +136,8 @@ private fun LiquidPlayground() {
         distortionShader?.setFloatUniform("time", currentDistortionTime)
         distortionShader?.setFloatUniform("strength", 17f)
         distortionShader?.setFloatUniform("radius", 104f)
+        distortionShader?.setFloatUniform("sliderVelocity", sliderVelocity)
+        distortionShader?.setFloatUniform("wrinkleAmount", sliderWrinkle * 4.5f)
     }
 
     MaterialTheme {
@@ -203,6 +213,10 @@ private fun LiquidPlayground() {
                         value = intensity,
                         hazeState = hazeState,
                         onLensPosition = { sliderLensCenter = it },
+                        onMotion = { velocity, wrinkle ->
+                            sliderVelocity = velocity
+                            sliderWrinkle = wrinkle
+                        },
                         onValueChange = { intensity = it }
                     )
                     Text("${(intensity * 100).toInt()}%", color = GlassHighlight, fontSize = 12.sp, fontWeight = FontWeight.Medium)
@@ -356,6 +370,7 @@ private fun GlassSlider(
     value: Float,
     hazeState: HazeState,
     onLensPosition: (Offset) -> Unit,
+    onMotion: (Float, Float) -> Unit,
     onValueChange: (Float) -> Unit
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
@@ -363,6 +378,7 @@ private fun GlassSlider(
     var squishAmount by remember { mutableFloatStateOf(0f) }
     var lastDragX by remember { mutableFloatStateOf(0f) }
     var lastDragTime by remember { mutableLongStateOf(0L) }
+    var dragDirection by remember { mutableFloatStateOf(0f) }
     val animatedValue by animateFloatAsState(
         value,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f),
@@ -417,22 +433,29 @@ private fun GlassSlider(
                         lastDragX = start.x
                         lastDragTime = android.os.SystemClock.uptimeMillis()
                         squishAmount = 0f
+                        dragDirection = 0f
+                        onMotion(0f, 0f)
                     },
                     onDragEnd = {
                         isDragging = false
                         squishAmount = 0f
+                        onMotion(0f, 0f)
                     },
                     onDragCancel = {
                         isDragging = false
                         squishAmount = 0f
+                        onMotion(0f, 0f)
                     }
                 ) { change, _ ->
                     change.consume()
                     val now = change.uptimeMillis
                     val elapsed = (now - lastDragTime).coerceAtLeast(1L)
-                    val pixelsPerMillisecond = abs(change.position.x - lastDragX) / elapsed.toFloat()
-                    // Faster flicks produce a stronger, springy squeeze toward a rounded lens.
+                    val deltaX = change.position.x - lastDragX
+                    val signedVelocity = (deltaX / elapsed.toFloat()).coerceIn(-2.2f, 2.2f)
+                    val pixelsPerMillisecond = abs(signedVelocity)
+                    dragDirection = if (signedVelocity == 0f) dragDirection else kotlin.math.sign(signedVelocity)
                     squishAmount = (pixelsPerMillisecond / 1.15f).coerceIn(0f, 1f)
+                    onMotion(signedVelocity / 2.2f, squishAmount)
                     lastDragX = change.position.x
                     lastDragTime = now
                     onValueChange(((change.position.x - halfThumbPx) / travelPx).coerceIn(0f, 1f))
@@ -485,13 +508,15 @@ private fun GlassSlider(
 
         Box(
             Modifier.align(Alignment.CenterStart)
-                .offset(x = thumbX)
+                .offset(x = thumbX.coerceIn(0.dp, travelWidth))
                 .size(width = thumbWidth, height = thumbHeight)
                 .graphicsLayer {
-                    // Speed squeezes the horizontal width and lengthens the lens vertically.
-                    // A fast flick makes it nearly spherical; release lets it flow back.
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(
+                        if (dragDirection >= 0f) 0.18f else 0.82f, 0.5f
+                    )
                     scaleX = 1f - deformation * .38f
                     scaleY = 1f + deformation * .62f
+                    rotationZ = dragDirection * deformation * 5f
                 }
                 .hazeEffect(
                     state = hazeState,
