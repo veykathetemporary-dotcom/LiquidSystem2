@@ -3,10 +3,16 @@ package com.liquidsystem
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
@@ -16,11 +22,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import kotlin.math.max
 
 private val Void = Color(0xFF080A10)
 private val DeepGlass = Color(0xFF111827)
@@ -45,9 +59,7 @@ private fun LiquidPlayground() {
     MaterialTheme {
         Box(
             modifier = Modifier.fillMaxSize().background(
-                Brush.linearGradient(
-                    listOf(Void, Color(0xFF10172A), Color(0xFF090B13))
-                )
+                Brush.linearGradient(listOf(Void, Color(0xFF10172A), Color(0xFF090B13)))
             )
         ) {
             Box(
@@ -69,7 +81,8 @@ private fun LiquidPlayground() {
                     Surface(
                         shape = RoundedCornerShape(15.dp),
                         color = Color.White.copy(alpha = 0.08f),
-                        modifier = Modifier.size(44.dp).border(1.dp, Color.White.copy(.12f), RoundedCornerShape(15.dp))
+                        modifier = Modifier.size(44.dp)
+                            .border(1.dp, Color.White.copy(.12f), RoundedCornerShape(15.dp))
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Default.Bolt, null, tint = GlassHighlight)
@@ -97,15 +110,11 @@ private fun LiquidPlayground() {
                             Spacer(Modifier.height(5.dp))
                             Text("Translucent · dimensional · fluid", color = MutedText, fontSize = 12.sp)
                         }
-                        Switch(checked = enabled, onCheckedChange = { enabled = it })
+                        GlassSwitch(checked = enabled, onCheckedChange = { enabled = it })
                     }
                     Spacer(Modifier.height(22.dp))
                     Text("AMBIENT INTENSITY", color = MutedText, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                    Slider(value = intensity, onValueChange = { intensity = it }, colors = SliderDefaults.colors(
-                        thumbColor = GlassHighlight,
-                        activeTrackColor = LiquidBlue,
-                        inactiveTrackColor = Color.White.copy(alpha = .12f)
-                    ))
+                    GlassSlider(value = intensity, onValueChange = { intensity = it })
                     Text("${(intensity * 100).toInt()}%", color = GlassHighlight, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
 
@@ -131,6 +140,108 @@ private fun LiquidPlayground() {
                 Spacer(Modifier.weight(1f))
                 Text("LIQUID SYSTEM  /  FOUNDATION 01", color = MutedText.copy(alpha = .7f), fontSize = 10.sp, letterSpacing = 1.3.sp)
             }
+        }
+    }
+}
+
+@Composable
+private fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val progress by animateFloatAsState(if (checked) 1f else 0f, tween(220), label = "switch progress")
+    val thumbOffset by animateDpAsState(if (checked) 31.dp else 3.dp, tween(220), label = "switch thumb")
+    val tint = androidx.compose.ui.graphics.lerp(Color(0xFF344052), LiquidBlue, progress)
+
+    Box(
+        modifier = Modifier.size(width = 62.dp, height = 36.dp)
+            .semantics { role = Role.Switch }
+            .clickable { onCheckedChange(!checked) }
+            .background(
+                Brush.linearGradient(listOf(tint.copy(alpha = .72f), Color(0xAA111827))),
+                RoundedCornerShape(50)
+            )
+            .border(1.dp, Color.White.copy(alpha = if (checked) .34f else .16f), RoundedCornerShape(50))
+    ) {
+        Box(
+            Modifier.align(Alignment.CenterStart).offset(x = thumbOffset)
+                .size(27.dp).shadow(7.dp, CircleShape)
+                .background(
+                    Brush.linearGradient(listOf(Color.White.copy(.98f), Color(0xFFB8D7FF).copy(.82f))),
+                    CircleShape
+                )
+                .border(1.dp, Color.White.copy(.85f), CircleShape)
+        ) {
+            Box(
+                Modifier.align(Alignment.TopCenter).padding(top = 3.dp)
+                    .size(width = 12.dp, height = 4.dp)
+                    .background(Color.White.copy(.75f), RoundedCornerShape(50))
+            )
+        }
+    }
+}
+
+@Composable
+private fun GlassSlider(value: Float, onValueChange: (Float) -> Unit) {
+    var widthPx by remember { mutableFloatStateOf(1f) }
+    val animatedValue by animateFloatAsState(value, tween(90), label = "slider value")
+    val density = LocalDensity.current
+    val thumbSize = 25.dp
+    val thumbPx = with(density) { thumbSize.toPx() }
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth().height(42.dp)
+            .onSizeChanged { widthPx = max(1, it.width).toFloat() }
+            .pointerInput(widthPx) {
+                detectTapGestures { point ->
+                    onValueChange((point.x / widthPx).coerceIn(0f, 1f))
+                }
+            }
+            .pointerInput(widthPx) {
+                detectDragGestures { change, _ ->
+                    change.consume()
+                    onValueChange((change.position.x / widthPx).coerceIn(0f, 1f))
+                }
+            }
+    ) {
+        val travel = (maxWidth - thumbSize)
+        val thumbX = travel * animatedValue
+
+        // Soft, reactive bloom beneath the translucent track.
+        Box(
+            Modifier.align(Alignment.CenterStart)
+                .offset(x = 2.dp)
+                .width(maxWidth * animatedValue)
+                .height(18.dp)
+                .blur(11.dp)
+                .background(
+                    Brush.horizontalGradient(listOf(LiquidBlue.copy(.85f), IrisViolet.copy(.65f))),
+                    RoundedCornerShape(50)
+                )
+        )
+        Box(
+            Modifier.align(Alignment.Center).fillMaxWidth().height(9.dp)
+                .background(Color.White.copy(.10f), RoundedCornerShape(50))
+                .border(1.dp, Color.White.copy(.13f), RoundedCornerShape(50))
+        )
+        Box(
+            Modifier.align(Alignment.CenterStart).width(maxWidth * animatedValue).height(9.dp)
+                .background(
+                    Brush.horizontalGradient(listOf(LiquidBlue, IrisViolet)),
+                    RoundedCornerShape(50)
+                )
+        )
+        Box(
+            Modifier.align(Alignment.CenterStart).offset(x = thumbX)
+                .size(thumbSize).shadow(8.dp, CircleShape)
+                .background(
+                    Brush.linearGradient(listOf(Color.White, Color(0xFF9FC8FF), Color(0xFF6C8FEA))),
+                    CircleShape
+                )
+                .border(1.dp, Color.White.copy(.9f), CircleShape)
+        ) {
+            Box(
+                Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
+                    .size(width = 11.dp, height = 4.dp)
+                    .background(Color.White.copy(.9f), RoundedCornerShape(50))
+            )
         }
     }
 }
