@@ -1,16 +1,16 @@
 
 com.liquidsystem.NowBarHookTest:
 Error in replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest):
-java.lang.AssertionError: resting glass redraws too often: 90
+java.lang.AssertionError: resting glass redraws too often: 78
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at com.liquidsystem.NowBarHookTest.replacesGlassAppliesGeometryReactsToSongsAndRestores(NowBarHookTest.kt:172)
 .
 
-Time: 18.272
+Time: 19.69
 There was 1 failure:
 1) replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
-java.lang.AssertionError: resting glass redraws too often: 90
+java.lang.AssertionError: resting glass redraws too often: 78
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
 	at com.liquidsystem.NowBarHookTest.replacesGlassAppliesGeometryReactsToSongsAndRestores(NowBarHookTest.kt:172)
