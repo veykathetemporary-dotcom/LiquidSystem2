@@ -1,5 +1,5 @@
 --------- beginning of main
-12-31 12:06:14.421  2034  2333 I TestRunner: run started: 1 tests
-12-31 12:06:14.422  2034  2333 I TestRunner: started: everyAnimationPhaseDraws(com.liquidsystem.RendererTest)
-12-31 12:06:26.183  2034  2333 I TestRunner: finished: everyAnimationPhaseDraws(com.liquidsystem.RendererTest)
-12-31 12:06:27.446  2034  2333 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+12-31 23:55:33.965  2272  2374 I TestRunner: run started: 1 tests
+12-31 23:55:33.966  2272  2374 I TestRunner: started: everyAnimationPhaseDraws(com.liquidsystem.RendererTest)
+12-31 23:55:44.008  2272  2374 I TestRunner: finished: everyAnimationPhaseDraws(com.liquidsystem.RendererTest)
+12-31 23:55:44.464  2272  2374 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
