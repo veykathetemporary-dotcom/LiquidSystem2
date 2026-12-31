@@ -2,7 +2,6 @@ package com.liquidsystem
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.media.MediaMetadata
@@ -87,11 +86,7 @@ class NowBarHookTest {
         instrumentation.uiAutomation.adoptShellPermissionIdentity()
         put(NowBarKeys.OFF, "0")
         put(NowBarKeys.STARTS, "")
-        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
-        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        activity = checkNotNull(monitor.waitForActivityWithTimeout(30_000)) { "the app did not open" }
-        instrumentation.removeMonitor(monitor)
-        Thread.sleep(2000)
+        activity = Shots.openApp()
     }
 
     @After
