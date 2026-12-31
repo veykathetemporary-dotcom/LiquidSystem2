@@ -1,446 +1,93 @@
 --------- beginning of main
-12-31 11:57:30.342  2577  2597 I TestRunner: run started: 2 tests
-12-31 11:57:30.343  2577  2597 I TestRunner: started: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
-12-31 11:57:32.699  2577  2597 I LiquidSystem: test step: build the card
-12-31 11:57:34.656  2577  2597 I LiquidSystem: test step: attach
-12-31 11:57:34.927  2577  2577 D LiquidSystem: TEMPFRAME t=74244 moving=false tick=false size=945x210 dirty=true w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=-1
-12-31 11:57:34.943  2577  2577 D LiquidSystem: TEMPFRAME t=74260 moving=true tick=true size=945x210 dirty=true w=945.0/787.5 h=210.0/252.0 anim=true resizedAgo=0
-12-31 11:57:35.589  2577  2577 D LiquidSystem: TEMPFRAME t=74907 moving=true tick=true size=945x210 dirty=true w=915.4821/787.5 h=217.87148/252.0 anim=true resizedAgo=647
-12-31 11:57:36.293  2577  2577 D LiquidSystem: TEMPFRAME t=75609 moving=true tick=false size=915x218 dirty=true w=865.3446/787.5 h=231.24149/252.0 anim=false resizedAgo=1349
-12-31 11:57:36.379  2577  2577 D LiquidSystem: TEMPFRAME t=75696 moving=true tick=false size=865x231 dirty=true w=822.89905/787.5 h=242.5603/252.0 anim=false resizedAgo=1436
-12-31 11:57:36.472  2577  2577 D LiquidSystem: TEMPFRAME t=75789 moving=true tick=false size=823x243 dirty=true w=796.30286/787.5 h=249.65263/252.0 anim=false resizedAgo=1529
-12-31 11:57:36.584  2577  2577 D LiquidSystem: TEMPFRAME t=75843 moving=true tick=false size=796x250 dirty=true w=784.962/787.5 h=252.6768/252.0 anim=false resizedAgo=1583
-12-31 11:57:36.616  2577  2577 D LiquidSystem: TEMPFRAME t=75933 moving=true tick=false size=785x253 dirty=true w=780.36865/787.5 h=253.90172/252.0 anim=false resizedAgo=1673
-12-31 11:57:36.736  2577  2577 D LiquidSystem: TEMPFRAME t=76054 moving=true tick=false size=780x254 dirty=true w=780.8462/787.5 h=253.77434/252.0 anim=false resizedAgo=1794
-12-31 11:57:36.744  2577  2577 D LiquidSystem: TEMPFRAME t=76061 moving=true tick=false size=781x254 dirty=true w=781.0473/787.5 h=253.72072/252.0 anim=false resizedAgo=1801
-12-31 11:57:36.839  2577  2577 D LiquidSystem: TEMPFRAME t=76156 moving=true tick=false size=781x254 dirty=true w=783.3189/787.5 h=253.11496/252.0 anim=false resizedAgo=1896
-12-31 11:57:36.912  2577  2577 D LiquidSystem: TEMPFRAME t=76230 moving=true tick=false size=783x253 dirty=true w=785.4423/787.5 h=252.54874/252.0 anim=false resizedAgo=1970
-12-31 11:57:36.982  2577  2577 D LiquidSystem: TEMPFRAME t=76296 moving=true tick=false size=785x253 dirty=true w=786.8606/787.5 h=252.17056/252.0 anim=false resizedAgo=2036
-12-31 11:57:37.052  2577  2577 D LiquidSystem: TEMPFRAME t=76369 moving=true tick=false size=787x252 dirty=true w=787.583/787.5 h=252.0/252.0 anim=false resizedAgo=2109
-12-31 11:57:37.214  2577  2577 D LiquidSystem: TEMPFRAME t=76531 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2271
-12-31 11:57:37.231  2577  2577 D LiquidSystem: TEMPFRAME t=76548 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2288
-12-31 11:57:37.287  2577  2577 D LiquidSystem: TEMPFRAME t=76604 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2344
-12-31 11:57:37.355  2577  2577 D LiquidSystem: TEMPFRAME t=76672 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2412
-12-31 11:57:37.394  2577  2577 D LiquidSystem: TEMPFRAME t=76711 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2451
-12-31 11:57:37.427  2577  2577 D LiquidSystem: TEMPFRAME t=76745 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2485
-12-31 11:57:37.444  2577  2577 D LiquidSystem: TEMPFRAME t=76761 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2501
-12-31 11:57:37.503  2577  2577 D LiquidSystem: TEMPFRAME t=76820 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2560
-12-31 11:57:37.510  2577  2577 D LiquidSystem: TEMPFRAME t=76828 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2568
-12-31 11:57:37.530  2577  2577 D LiquidSystem: TEMPFRAME t=76847 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2587
-12-31 11:57:37.576  2577  2577 D LiquidSystem: TEMPFRAME t=76893 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2633
-12-31 11:57:37.595  2577  2577 D LiquidSystem: TEMPFRAME t=76912 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2652
-12-31 11:57:37.614  2577  2577 D LiquidSystem: TEMPFRAME t=76931 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2671
-12-31 11:57:37.645  2577  2577 D LiquidSystem: TEMPFRAME t=76962 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2702
-12-31 11:57:37.660  2577  2577 D LiquidSystem: TEMPFRAME t=76977 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2717
-12-31 11:57:37.682  2577  2577 D LiquidSystem: TEMPFRAME t=76999 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2739
-12-31 11:57:37.724  2577  2577 D LiquidSystem: TEMPFRAME t=77041 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2781
-12-31 11:57:37.747  2577  2577 D LiquidSystem: TEMPFRAME t=77064 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2804
-12-31 11:57:37.763  2577  2577 D LiquidSystem: TEMPFRAME t=77080 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2820
-12-31 11:57:37.800  2577  2577 D LiquidSystem: TEMPFRAME t=77117 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2857
-12-31 11:57:37.811  2577  2577 D LiquidSystem: TEMPFRAME t=77129 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2869
-12-31 11:57:37.827  2577  2577 D LiquidSystem: TEMPFRAME t=77144 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2884
-12-31 11:57:37.880  2577  2577 D LiquidSystem: TEMPFRAME t=77198 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2938
-12-31 11:57:37.893  2577  2577 D LiquidSystem: TEMPFRAME t=77210 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2950
-12-31 11:57:37.910  2577  2577 D LiquidSystem: TEMPFRAME t=77227 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=2967
-12-31 11:57:37.952  2577  2577 D LiquidSystem: TEMPFRAME t=77270 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3010
-12-31 11:57:37.960  2577  2577 D LiquidSystem: TEMPFRAME t=77277 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3017
-12-31 11:57:37.977  2577  2577 D LiquidSystem: TEMPFRAME t=77294 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3034
-12-31 11:57:38.033  2577  2577 D LiquidSystem: TEMPFRAME t=77350 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3090
-12-31 11:57:38.043  2577  2577 D LiquidSystem: TEMPFRAME t=77360 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3100
-12-31 11:57:38.065  2577  2577 D LiquidSystem: TEMPFRAME t=77382 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3122
-12-31 11:57:38.103  2577  2577 D LiquidSystem: TEMPFRAME t=77421 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3161
-12-31 11:57:38.110  2577  2577 D LiquidSystem: TEMPFRAME t=77427 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3167
-12-31 11:57:38.128  2577  2577 D LiquidSystem: TEMPFRAME t=77445 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3185
-12-31 11:57:38.180  2577  2577 D LiquidSystem: TEMPFRAME t=77498 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3238
-12-31 11:57:38.193  2577  2577 D LiquidSystem: TEMPFRAME t=77511 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3251
-12-31 11:57:38.214  2577  2577 D LiquidSystem: TEMPFRAME t=77531 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3271
-12-31 11:57:38.243  2577  2577 D LiquidSystem: TEMPFRAME t=77560 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3300
-12-31 11:57:38.262  2577  2577 D LiquidSystem: TEMPFRAME t=77580 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3320
-12-31 11:57:38.277  2577  2577 D LiquidSystem: TEMPFRAME t=77594 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3334
-12-31 11:57:38.321  2577  2577 D LiquidSystem: TEMPFRAME t=77638 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3378
-12-31 11:57:38.328  2577  2577 D LiquidSystem: TEMPFRAME t=77645 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3385
-12-31 11:57:38.351  2577  2577 D LiquidSystem: TEMPFRAME t=77668 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3408
-12-31 11:57:38.396  2577  2577 D LiquidSystem: TEMPFRAME t=77713 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3453
-12-31 11:57:38.410  2577  2577 D LiquidSystem: TEMPFRAME t=77727 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3467
-12-31 11:57:38.429  2577  2577 D LiquidSystem: TEMPFRAME t=77746 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3486
-12-31 11:57:38.467  2577  2577 D LiquidSystem: TEMPFRAME t=77784 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3524
-12-31 11:57:38.477  2577  2577 D LiquidSystem: TEMPFRAME t=77794 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3534
-12-31 11:57:38.546  2577  2577 D LiquidSystem: TEMPFRAME t=77863 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3603
-12-31 11:57:38.560  2577  2577 D LiquidSystem: TEMPFRAME t=77877 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3617
-12-31 11:57:38.578  2577  2577 D LiquidSystem: TEMPFRAME t=77895 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3635
-12-31 11:57:38.618  2577  2577 D LiquidSystem: TEMPFRAME t=77935 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3675
-12-31 11:57:38.627  2577  2577 D LiquidSystem: TEMPFRAME t=77945 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3685
-12-31 11:57:38.645  2577  2577 D LiquidSystem: TEMPFRAME t=77962 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3702
-12-31 11:57:38.666  2577  2597 I LiquidSystem: test step: check the glass and size
-12-31 11:57:38.685  2577  2577 D LiquidSystem: TEMPFRAME t=78003 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3743
-12-31 11:57:38.693  2577  2577 D LiquidSystem: TEMPFRAME t=78011 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3751
-12-31 11:57:38.716  2577  2577 D LiquidSystem: TEMPFRAME t=78033 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3773
-12-31 11:57:38.760  2577  2577 D LiquidSystem: TEMPFRAME t=78077 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3817
-12-31 11:57:38.777  2577  2577 D LiquidSystem: TEMPFRAME t=78094 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3834
-12-31 11:57:38.794  2577  2577 D LiquidSystem: TEMPFRAME t=78111 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3851
-12-31 11:57:38.839  2577  2577 D LiquidSystem: TEMPFRAME t=78156 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3896
-12-31 11:57:38.847  2577  2577 D LiquidSystem: TEMPFRAME t=78164 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3904
-12-31 11:57:38.861  2577  2577 D LiquidSystem: TEMPFRAME t=78178 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3918
-12-31 11:57:38.922  2577  2577 D LiquidSystem: TEMPFRAME t=78239 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3979
-12-31 11:57:38.938  2577  2577 D LiquidSystem: TEMPFRAME t=78255 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=3995
-12-31 11:57:38.949  2577  2577 D LiquidSystem: TEMPFRAME t=78266 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4006
-12-31 11:57:39.018  2577  2577 D LiquidSystem: TEMPFRAME t=78335 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4075
-12-31 11:57:39.027  2577  2577 D LiquidSystem: TEMPFRAME t=78344 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4084
-12-31 11:57:39.044  2577  2577 D LiquidSystem: TEMPFRAME t=78361 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4101
-12-31 11:57:39.087  2577  2577 D LiquidSystem: TEMPFRAME t=78404 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4144
-12-31 11:57:39.093  2577  2577 D LiquidSystem: TEMPFRAME t=78410 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4150
-12-31 11:57:39.115  2577  2577 D LiquidSystem: TEMPFRAME t=78433 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4173
-12-31 11:57:39.163  2577  2577 D LiquidSystem: TEMPFRAME t=78480 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4220
-12-31 11:57:39.177  2577  2577 D LiquidSystem: TEMPFRAME t=78494 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4234
-12-31 11:57:39.204  2577  2577 D LiquidSystem: TEMPFRAME t=78521 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4261
-12-31 11:57:39.224  2577  2577 D LiquidSystem: TEMPFRAME t=78541 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4281
-12-31 11:57:39.229  2577  2577 D LiquidSystem: TEMPFRAME t=78546 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4286
-12-31 11:57:39.246  2577  2577 D LiquidSystem: TEMPFRAME t=78563 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4303
-12-31 11:57:39.296  2577  2577 D LiquidSystem: TEMPFRAME t=78614 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4354
-12-31 11:57:39.311  2577  2577 D LiquidSystem: TEMPFRAME t=78628 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4368
-12-31 11:57:39.327  2577  2577 D LiquidSystem: TEMPFRAME t=78644 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4384
-12-31 11:57:39.379  2577  2577 D LiquidSystem: TEMPFRAME t=78693 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4433
-12-31 11:57:39.393  2577  2577 D LiquidSystem: TEMPFRAME t=78710 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4450
-12-31 11:57:39.410  2577  2577 D LiquidSystem: TEMPFRAME t=78727 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4467
-12-31 11:57:39.455  2577  2577 D LiquidSystem: TEMPFRAME t=78773 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4513
-12-31 11:57:39.461  2577  2577 D LiquidSystem: TEMPFRAME t=78778 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4518
-12-31 11:57:39.479  2577  2577 D LiquidSystem: TEMPFRAME t=78796 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4536
-12-31 11:57:39.538  2577  2577 D LiquidSystem: TEMPFRAME t=78852 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4592
-12-31 11:57:39.543  2577  2577 D LiquidSystem: TEMPFRAME t=78860 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4600
-12-31 11:57:39.561  2577  2577 D LiquidSystem: TEMPFRAME t=78878 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4618
-12-31 11:57:39.609  2577  2577 D LiquidSystem: TEMPFRAME t=78926 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4666
-12-31 11:57:39.627  2577  2577 D LiquidSystem: TEMPFRAME t=78944 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4684
-12-31 11:57:39.651  2577  2577 D LiquidSystem: TEMPFRAME t=78968 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4708
-12-31 11:57:39.684  2577  2577 D LiquidSystem: TEMPFRAME t=79002 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4742
-12-31 11:57:39.693  2577  2577 D LiquidSystem: TEMPFRAME t=79010 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4750
-12-31 11:57:39.715  2577  2577 D LiquidSystem: TEMPFRAME t=79033 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4773
-12-31 11:57:39.758  2577  2577 D LiquidSystem: TEMPFRAME t=79075 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4815
-12-31 11:57:39.778  2577  2577 D LiquidSystem: TEMPFRAME t=79095 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4835
-12-31 11:57:39.793  2577  2577 D LiquidSystem: TEMPFRAME t=79111 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4851
-12-31 11:57:39.829  2577  2577 D LiquidSystem: TEMPFRAME t=79146 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4886
-12-31 11:57:39.843  2577  2577 D LiquidSystem: TEMPFRAME t=79161 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4901
-12-31 11:57:39.860  2577  2577 D LiquidSystem: TEMPFRAME t=79177 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4917
-12-31 11:57:39.905  2577  2577 D LiquidSystem: TEMPFRAME t=79223 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4963
-12-31 11:57:39.913  2577  2577 D LiquidSystem: TEMPFRAME t=79230 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=4970
-12-31 11:57:39.960  2577  2577 D LiquidSystem: TEMPFRAME t=79277 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5017
-12-31 11:57:39.977  2577  2577 D LiquidSystem: TEMPFRAME t=79294 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5034
-12-31 11:57:39.998  2577  2577 D LiquidSystem: TEMPFRAME t=79315 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5055
-12-31 11:57:40.038  2577  2577 D LiquidSystem: TEMPFRAME t=79355 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5095
-12-31 11:57:40.047  2577  2577 D LiquidSystem: TEMPFRAME t=79363 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5103
-12-31 11:57:40.092  2577  2577 D LiquidSystem: TEMPFRAME t=79379 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5119
-12-31 11:57:40.145  2577  2577 D LiquidSystem: TEMPFRAME t=79462 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5202
-12-31 11:57:40.160  2577  2577 D LiquidSystem: TEMPFRAME t=79477 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5217
-12-31 11:57:40.196  2577  2577 D LiquidSystem: TEMPFRAME t=79513 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5253
-12-31 11:57:40.210  2577  2577 D LiquidSystem: TEMPFRAME t=79527 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5267
-12-31 11:57:40.228  2577  2577 D LiquidSystem: TEMPFRAME t=79546 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5286
-12-31 11:57:40.280  2577  2577 D LiquidSystem: TEMPFRAME t=79597 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5337
-12-31 11:57:40.293  2577  2577 D LiquidSystem: TEMPFRAME t=79611 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5351
-12-31 11:57:40.310  2577  2577 D LiquidSystem: TEMPFRAME t=79627 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5367
-12-31 11:57:40.348  2577  2577 D LiquidSystem: TEMPFRAME t=79665 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5405
-12-31 11:57:40.360  2577  2577 D LiquidSystem: TEMPFRAME t=79677 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5417
-12-31 11:57:40.377  2577  2577 D LiquidSystem: TEMPFRAME t=79694 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5434
-12-31 11:57:40.422  2577  2577 D LiquidSystem: TEMPFRAME t=79739 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5479
-12-31 11:57:40.429  2577  2577 D LiquidSystem: TEMPFRAME t=79746 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5486
-12-31 11:57:40.444  2577  2577 D LiquidSystem: TEMPFRAME t=79761 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5501
-12-31 11:57:40.493  2577  2577 D LiquidSystem: TEMPFRAME t=79811 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5551
-12-31 11:57:40.512  2577  2577 D LiquidSystem: TEMPFRAME t=79829 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5569
-12-31 11:57:40.529  2577  2577 D LiquidSystem: TEMPFRAME t=79846 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5586
-12-31 11:57:40.563  2577  2577 D LiquidSystem: TEMPFRAME t=79880 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5620
-12-31 11:57:40.577  2577  2577 D LiquidSystem: TEMPFRAME t=79894 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5634
-12-31 11:57:40.595  2577  2577 D LiquidSystem: TEMPFRAME t=79913 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5653
-12-31 11:57:40.640  2577  2577 D LiquidSystem: TEMPFRAME t=79957 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5697
-12-31 11:57:40.648  2577  2577 D LiquidSystem: TEMPFRAME t=79965 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5705
-12-31 11:57:40.661  2577  2577 D LiquidSystem: TEMPFRAME t=79978 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5718
-12-31 11:57:40.708  2577  2577 D LiquidSystem: TEMPFRAME t=80025 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5765
-12-31 11:57:40.710  2577  2597 I LiquidSystem: quiet two seconds: 0 layouts, 78 frames
-12-31 11:57:40.712  2577  2577 D LiquidSystem: TEMPFRAME t=80029 moving=false tick=false size=788x252 dirty=true w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5769
-12-31 11:57:40.727  2577  2577 D LiquidSystem: TEMPFRAME t=80044 moving=false tick=true size=788x252 dirty=false w=787.5/787.5 h=252.0/252.0 anim=false resizedAgo=5784
-12-31 11:57:40.785  2577  2597 E TestRunner: failed: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
-12-31 11:57:40.788  2577  2597 E TestRunner: ----- begin exception -----
-12-31 11:57:40.788  2577  2597 E TestRunner: java.lang.AssertionError: resting glass redraws too often: 78
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at com.liquidsystem.NowBarHookTest.replacesGlassAppliesGeometryReactsToSongsAndRestores(NowBarHookTest.kt:172)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
-12-31 11:57:40.788  2577  2597 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
-12-31 11:57:40.790  2577  2597 E TestRunner: ----- end exception -----
-12-31 11:57:40.804  2577  2597 I TestRunner: finished: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: Could not write liquid_now_bar_status
-12-31 11:57:40.813  2577  2577 W LiquidSystem: java.lang.SecurityException: Permission denial, must have one of: [android.permission.WRITE_SECURE_SETTINGS]
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.os.Parcel.createException(Parcel.java:3041)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.os.Parcel.readException(Parcel.java:3024)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3174)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.provider.Settings$Global.putStringForUser(Settings.java:17007)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.provider.Settings$Global.putString(Settings.java:16848)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.put(NowBarController.kt:224)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.report(NowBarController.kt:217)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.reload(NowBarController.kt:140)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.access$reload(NowBarController.kt:33)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange$lambda$0(NowBarController.kt:78)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.$r8$lambda$CzZM8LLhGreDkbT7yxzvlQjWJa4(Unknown Source:0)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.guard(NowBarController.kt:230)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange(NowBarController.kt:78)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:154)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:170)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:188)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:224)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.lambda$dispatchChange$0(ContentObserver.java:304)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.$r8$lambda$ZTAX5Dz0QB2gJk_nBFGhENlKHoI(Unknown Source:0)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.database.ContentObserver$$ExternalSyntheticLambda0.run(Unknown Source:10)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.os.Looper.loop(Looper.java:294)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at java.lang.reflect.Method.invoke(Native Method)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: Caused by: android.os.RemoteException: Remote stack trace:
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.enforceHasAtLeastOnePermission(SettingsProvider.java:2324)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.mutateGlobalSetting(SettingsProvider.java:1472)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.insertGlobalSetting(SettingsProvider.java:1426)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:458)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
-12-31 11:57:40.813  2577  2577 W LiquidSystem: 
-12-31 11:57:41.604  2577  2597 I TestRunner: started: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
-12-31 11:57:44.560  2577  2577 D LiquidSystem: TEMPFRAME t=83877 moving=false tick=false size=945x210 dirty=true w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=-1
-12-31 11:57:44.581  2577  2577 D LiquidSystem: TEMPFRAME t=83898 moving=true tick=false size=945x210 dirty=true w=945.0/840.0 h=210.0/252.0 anim=true resizedAgo=0
-12-31 11:57:44.611  2577  2577 D LiquidSystem: TEMPFRAME t=83928 moving=true tick=false size=945x210 dirty=true w=939.4615/840.0 h=212.21536/252.0 anim=true resizedAgo=30
-12-31 11:57:44.687  2577  2577 D LiquidSystem: TEMPFRAME t=84004 moving=true tick=false size=939x212 dirty=true w=909.8335/840.0 h=224.06653/252.0 anim=true resizedAgo=106
-12-31 11:57:44.776  2577  2577 D LiquidSystem: TEMPFRAME t=84094 moving=true tick=false size=910x210 dirty=true w=890.5746/910.0 h=229.14632/210.0 anim=true resizedAgo=0
-12-31 11:57:44.852  2577  2577 D LiquidSystem: TEMPFRAME t=84169 moving=true tick=false size=910x210 dirty=true w=876.2511/840.0 h=233.04291/252.0 anim=true resizedAgo=0
-12-31 11:57:44.996  2577  2577 D LiquidSystem: TEMPFRAME t=84310 moving=true tick=false size=876x233 dirty=true w=859.83575/840.0 h=240.29283/252.0 anim=true resizedAgo=141
-12-31 11:57:45.054  2577  2577 D LiquidSystem: TEMPFRAME t=84371 moving=true tick=false size=860x210 dirty=true w=851.58545/860.0 h=239.03407/210.0 anim=true resizedAgo=0
-12-31 11:57:45.200  2577  2577 D LiquidSystem: TEMPFRAME t=84517 moving=true tick=false size=860x210 dirty=true w=847.0914/840.0 h=237.67442/252.0 anim=true resizedAgo=0
-12-31 11:57:45.249  2577  2577 D LiquidSystem: TEMPFRAME t=84565 moving=true tick=false size=847x238 dirty=true w=844.08685/840.0 h=240.39075/252.0 anim=true resizedAgo=48
-12-31 11:57:45.343  2577  2577 D LiquidSystem: TEMPFRAME t=84660 moving=true tick=false size=844x210 dirty=true w=842.05237/844.0 h=237.229/210.0 anim=true resizedAgo=0
-12-31 11:57:45.413  2577  2577 D LiquidSystem: TEMPFRAME t=84730 moving=true tick=false size=844x210 dirty=true w=841.1435/840.0 h=235.59126/252.0 anim=true resizedAgo=0
-12-31 11:57:45.492  2577  2577 D LiquidSystem: TEMPFRAME t=84809 moving=true tick=false size=841x236 dirty=true w=840.45593/840.0 h=240.00616/252.0 anim=true resizedAgo=79
-12-31 11:57:45.570  2577  2577 D LiquidSystem: TEMPFRAME t=84887 moving=true tick=false size=840x210 dirty=true w=840.0612/840.0 h=237.44547/210.0 anim=true resizedAgo=0
-12-31 11:57:45.657  2577  2577 D LiquidSystem: TEMPFRAME t=84974 moving=true tick=false size=840x210 dirty=true w=840.0/840.0 h=235.9646/252.0 anim=true resizedAgo=0
-12-31 11:57:45.725  2577  2577 D LiquidSystem: TEMPFRAME t=85042 moving=true tick=false size=840x236 dirty=true w=840.0/840.0 h=240.3235/252.0 anim=true resizedAgo=68
-12-31 11:57:45.825  2577  2577 D LiquidSystem: TEMPFRAME t=85142 moving=true tick=false size=840x210 dirty=true w=840.0/840.0 h=245.51631/252.0 anim=true resizedAgo=168
-12-31 11:57:45.905  2577  2577 D LiquidSystem: TEMPFRAME t=85222 moving=true tick=false size=840x246 dirty=true w=840.0/840.0 h=249.42921/252.0 anim=true resizedAgo=248
-12-31 11:57:45.989  2577  2577 D LiquidSystem: TEMPFRAME t=85306 moving=true tick=false size=840x210 dirty=true w=840.0/840.0 h=251.66899/252.0 anim=true resizedAgo=332
-12-31 11:57:46.061  2577  2577 D LiquidSystem: TEMPFRAME t=85378 moving=true tick=false size=840x252 dirty=true w=840.0/840.0 h=252.60194/252.0 anim=true resizedAgo=404
-12-31 11:57:46.148  2577  2577 D LiquidSystem: TEMPFRAME t=85465 moving=true tick=false size=840x210 dirty=true w=840.0/840.0 h=252.76407/252.0 anim=true resizedAgo=491
-12-31 11:57:46.252  2577  2577 D LiquidSystem: TEMPFRAME t=85569 moving=true tick=false size=945x210 dirty=true w=859.6788/945.0 h=244.71892/210.0 anim=true resizedAgo=0
-12-31 11:57:46.355  2577  2577 D LiquidSystem: TEMPFRAME t=85672 moving=true tick=false size=945x210 dirty=true w=893.10364/945.0 h=231.10367/210.0 anim=true resizedAgo=103
-12-31 11:57:46.424  2577  2577 D LiquidSystem: TEMPFRAME t=85741 moving=true tick=false size=945x210 dirty=true w=921.4007/945.0 h=219.58817/210.0 anim=true resizedAgo=172
-12-31 11:57:46.505  2577  2577 D LiquidSystem: TEMPFRAME t=85822 moving=true tick=false size=945x210 dirty=true w=939.13153/945.0 h=212.37738/210.0 anim=true resizedAgo=253
-12-31 11:57:46.586  2577  2577 D LiquidSystem: TEMPFRAME t=85903 moving=true tick=false size=945x210 dirty=true w=947.5115/945.0 h=208.97227/210.0 anim=true resizedAgo=334
-12-31 11:57:46.663  2577  2577 D LiquidSystem: TEMPFRAME t=85980 moving=true tick=false size=945x210 dirty=true w=949.8539/945.0 h=208.02258/210.0 anim=true resizedAgo=411
-12-31 11:57:46.736  2577  2577 D LiquidSystem: TEMPFRAME t=86054 moving=true tick=false size=945x210 dirty=true w=949.2378/945.0 h=208.2753/210.0 anim=true resizedAgo=485
-12-31 11:57:46.823  2577  2577 D LiquidSystem: TEMPFRAME t=86140 moving=true tick=false size=945x210 dirty=true w=947.71185/945.0 h=208.8971/210.0 anim=true resizedAgo=571
-12-31 11:57:46.911  2577  2577 D LiquidSystem: TEMPFRAME t=86229 moving=true tick=false size=945x210 dirty=true w=946.3151/945.0 h=209.46558/210.0 anim=true resizedAgo=660
-12-31 11:57:46.996  2577  2577 D LiquidSystem: TEMPFRAME t=86314 moving=true tick=false size=945x210 dirty=true w=945.394/945.0 h=209.84024/210.0 anim=true resizedAgo=745
-12-31 11:57:47.053  2577  2577 D LiquidSystem: TEMPFRAME t=86370 moving=true tick=false size=945x210 dirty=true w=944.9687/945.0 h=210.0/210.0 anim=true resizedAgo=801
-12-31 11:57:47.129  2577  2577 D LiquidSystem: TEMPFRAME t=86446 moving=true tick=false size=945x210 dirty=true w=945.0/945.0 h=210.0/210.0 anim=true resizedAgo=877
-12-31 11:57:47.226  2577  2577 D LiquidSystem: TEMPFRAME t=86543 moving=false tick=false size=945x210 dirty=true w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=974
-12-31 11:57:47.315  2577  2577 D LiquidSystem: TEMPFRAME t=86632 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1063
-12-31 11:57:47.389  2577  2577 D LiquidSystem: TEMPFRAME t=86706 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1137
-12-31 11:57:47.398  2577  2577 D LiquidSystem: TEMPFRAME t=86716 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1147
-12-31 11:57:47.410  2577  2577 D LiquidSystem: TEMPFRAME t=86727 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1158
-12-31 11:57:47.426  2577  2577 D LiquidSystem: TEMPFRAME t=86744 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1175
-12-31 11:57:47.443  2577  2577 D LiquidSystem: TEMPFRAME t=86760 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1191
-12-31 11:57:47.460  2577  2577 D LiquidSystem: TEMPFRAME t=86777 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1208
-12-31 11:57:47.476  2577  2577 D LiquidSystem: TEMPFRAME t=86794 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1225
-12-31 11:57:47.493  2577  2577 D LiquidSystem: TEMPFRAME t=86810 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1241
-12-31 11:57:47.510  2577  2577 D LiquidSystem: TEMPFRAME t=86827 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1258
-12-31 11:57:47.526  2577  2577 D LiquidSystem: TEMPFRAME t=86844 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1275
-12-31 11:57:47.543  2577  2577 D LiquidSystem: TEMPFRAME t=86860 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1291
-12-31 11:57:47.560  2577  2577 D LiquidSystem: TEMPFRAME t=86877 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1308
-12-31 11:57:47.576  2577  2577 D LiquidSystem: TEMPFRAME t=86894 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1325
-12-31 11:57:47.593  2577  2577 D LiquidSystem: TEMPFRAME t=86911 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1342
-12-31 11:57:47.610  2577  2577 D LiquidSystem: TEMPFRAME t=86927 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1358
-12-31 11:57:47.626  2577  2577 D LiquidSystem: TEMPFRAME t=86944 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1375
-12-31 11:57:47.643  2577  2577 D LiquidSystem: TEMPFRAME t=86960 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1391
-12-31 11:57:47.660  2577  2577 D LiquidSystem: TEMPFRAME t=86977 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1408
-12-31 11:57:47.676  2577  2577 D LiquidSystem: TEMPFRAME t=86994 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1425
-12-31 11:57:47.693  2577  2577 D LiquidSystem: TEMPFRAME t=87010 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1441
-12-31 11:57:47.710  2577  2577 D LiquidSystem: TEMPFRAME t=87027 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1458
-12-31 11:57:47.726  2577  2577 D LiquidSystem: TEMPFRAME t=87044 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1475
-12-31 11:57:47.743  2577  2577 D LiquidSystem: TEMPFRAME t=87060 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1491
-12-31 11:57:47.760  2577  2577 D LiquidSystem: TEMPFRAME t=87077 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1508
-12-31 11:57:47.776  2577  2577 D LiquidSystem: TEMPFRAME t=87094 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1525
-12-31 11:57:47.793  2577  2577 D LiquidSystem: TEMPFRAME t=87111 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1542
-12-31 11:57:47.810  2577  2577 D LiquidSystem: TEMPFRAME t=87127 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1558
-12-31 11:57:47.826  2577  2577 D LiquidSystem: TEMPFRAME t=87144 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1575
-12-31 11:57:47.843  2577  2577 D LiquidSystem: TEMPFRAME t=87160 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1591
-12-31 11:57:47.860  2577  2577 D LiquidSystem: TEMPFRAME t=87177 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1608
-12-31 11:57:47.876  2577  2577 D LiquidSystem: TEMPFRAME t=87194 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1625
-12-31 11:57:47.893  2577  2577 D LiquidSystem: TEMPFRAME t=87210 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1641
-12-31 11:57:47.910  2577  2577 D LiquidSystem: TEMPFRAME t=87227 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1658
-12-31 11:57:47.926  2577  2577 D LiquidSystem: TEMPFRAME t=87244 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1675
-12-31 11:57:47.943  2577  2577 D LiquidSystem: TEMPFRAME t=87260 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1691
-12-31 11:57:47.960  2577  2577 D LiquidSystem: TEMPFRAME t=87277 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1708
-12-31 11:57:47.976  2577  2577 D LiquidSystem: TEMPFRAME t=87294 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1725
-12-31 11:57:47.993  2577  2577 D LiquidSystem: TEMPFRAME t=87310 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1741
-12-31 11:57:48.010  2577  2577 D LiquidSystem: TEMPFRAME t=87327 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1758
-12-31 11:57:48.026  2577  2577 D LiquidSystem: TEMPFRAME t=87344 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1775
-12-31 11:57:48.043  2577  2577 D LiquidSystem: TEMPFRAME t=87360 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1791
-12-31 11:57:48.060  2577  2577 D LiquidSystem: TEMPFRAME t=87377 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1808
-12-31 11:57:48.076  2577  2577 D LiquidSystem: TEMPFRAME t=87394 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1825
-12-31 11:57:48.093  2577  2577 D LiquidSystem: TEMPFRAME t=87410 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1841
-12-31 11:57:48.110  2577  2577 D LiquidSystem: TEMPFRAME t=87427 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1858
-12-31 11:57:48.126  2577  2577 D LiquidSystem: TEMPFRAME t=87444 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1875
-12-31 11:57:48.143  2577  2577 D LiquidSystem: TEMPFRAME t=87460 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1891
-12-31 11:57:48.160  2577  2577 D LiquidSystem: TEMPFRAME t=87477 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1908
-12-31 11:57:48.176  2577  2577 D LiquidSystem: TEMPFRAME t=87494 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1925
-12-31 11:57:48.193  2577  2577 D LiquidSystem: TEMPFRAME t=87510 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1941
-12-31 11:57:48.210  2577  2577 D LiquidSystem: TEMPFRAME t=87527 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1958
-12-31 11:57:48.226  2577  2577 D LiquidSystem: TEMPFRAME t=87544 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1975
-12-31 11:57:48.243  2577  2577 D LiquidSystem: TEMPFRAME t=87560 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=1991
-12-31 11:57:48.260  2577  2577 D LiquidSystem: TEMPFRAME t=87577 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2008
-12-31 11:57:48.276  2577  2577 D LiquidSystem: TEMPFRAME t=87594 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2025
-12-31 11:57:48.293  2577  2577 D LiquidSystem: TEMPFRAME t=87610 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2041
-12-31 11:57:48.310  2577  2577 D LiquidSystem: TEMPFRAME t=87627 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2058
-12-31 11:57:48.326  2577  2577 D LiquidSystem: TEMPFRAME t=87644 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2075
-12-31 11:57:48.343  2577  2577 D LiquidSystem: TEMPFRAME t=87660 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2091
-12-31 11:57:48.360  2577  2577 D LiquidSystem: TEMPFRAME t=87677 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2108
-12-31 11:57:48.376  2577  2577 D LiquidSystem: TEMPFRAME t=87694 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2125
-12-31 11:57:48.393  2577  2577 D LiquidSystem: TEMPFRAME t=87710 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2141
-12-31 11:57:48.410  2577  2577 D LiquidSystem: TEMPFRAME t=87727 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2158
-12-31 11:57:48.426  2577  2577 D LiquidSystem: TEMPFRAME t=87744 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2175
-12-31 11:57:48.443  2577  2577 D LiquidSystem: TEMPFRAME t=87760 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2191
-12-31 11:57:48.460  2577  2577 D LiquidSystem: TEMPFRAME t=87777 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2208
-12-31 11:57:48.476  2577  2577 D LiquidSystem: TEMPFRAME t=87794 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2225
-12-31 11:57:48.493  2577  2577 D LiquidSystem: TEMPFRAME t=87810 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2241
-12-31 11:57:48.510  2577  2577 D LiquidSystem: TEMPFRAME t=87827 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2258
-12-31 11:57:48.526  2577  2577 D LiquidSystem: TEMPFRAME t=87844 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2275
-12-31 11:57:48.543  2577  2577 D LiquidSystem: TEMPFRAME t=87860 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2291
-12-31 11:57:48.560  2577  2577 D LiquidSystem: TEMPFRAME t=87877 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2308
-12-31 11:57:48.576  2577  2577 D LiquidSystem: TEMPFRAME t=87894 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2325
-12-31 11:57:48.593  2577  2577 D LiquidSystem: TEMPFRAME t=87910 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2341
-12-31 11:57:48.610  2577  2577 D LiquidSystem: TEMPFRAME t=87927 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2358
-12-31 11:57:48.626  2577  2577 D LiquidSystem: TEMPFRAME t=87944 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2375
-12-31 11:57:48.643  2577  2577 D LiquidSystem: TEMPFRAME t=87960 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2391
-12-31 11:57:48.660  2577  2577 D LiquidSystem: TEMPFRAME t=87977 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2408
-12-31 11:57:48.676  2577  2577 D LiquidSystem: TEMPFRAME t=87994 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2425
-12-31 11:57:48.693  2577  2577 D LiquidSystem: TEMPFRAME t=88010 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2441
-12-31 11:57:48.710  2577  2577 D LiquidSystem: TEMPFRAME t=88027 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2458
-12-31 11:57:48.726  2577  2577 D LiquidSystem: TEMPFRAME t=88044 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2475
-12-31 11:57:48.743  2577  2577 D LiquidSystem: TEMPFRAME t=88060 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2491
-12-31 11:57:48.760  2577  2577 D LiquidSystem: TEMPFRAME t=88077 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2508
-12-31 11:57:48.776  2577  2577 D LiquidSystem: TEMPFRAME t=88094 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2525
-12-31 11:57:48.793  2577  2577 D LiquidSystem: TEMPFRAME t=88110 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2541
-12-31 11:57:48.810  2577  2577 D LiquidSystem: TEMPFRAME t=88127 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2558
-12-31 11:57:48.826  2577  2577 D LiquidSystem: TEMPFRAME t=88144 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2575
-12-31 11:57:48.843  2577  2577 D LiquidSystem: TEMPFRAME t=88160 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2591
-12-31 11:57:48.860  2577  2577 D LiquidSystem: TEMPFRAME t=88177 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2608
-12-31 11:57:48.876  2577  2577 D LiquidSystem: TEMPFRAME t=88194 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2625
-12-31 11:57:48.893  2577  2577 D LiquidSystem: TEMPFRAME t=88210 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2641
-12-31 11:57:48.910  2577  2577 D LiquidSystem: TEMPFRAME t=88227 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2658
-12-31 11:57:48.926  2577  2577 D LiquidSystem: TEMPFRAME t=88244 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2675
-12-31 11:57:48.943  2577  2577 D LiquidSystem: TEMPFRAME t=88260 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2691
-12-31 11:57:48.960  2577  2577 D LiquidSystem: TEMPFRAME t=88277 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2708
-12-31 11:57:48.976  2577  2577 D LiquidSystem: TEMPFRAME t=88294 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2725
-12-31 11:57:48.993  2577  2577 D LiquidSystem: TEMPFRAME t=88310 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2741
-12-31 11:57:49.010  2577  2577 D LiquidSystem: TEMPFRAME t=88327 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2758
-12-31 11:57:49.026  2577  2577 D LiquidSystem: TEMPFRAME t=88344 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2775
-12-31 11:57:49.043  2577  2577 D LiquidSystem: TEMPFRAME t=88360 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2791
-12-31 11:57:49.060  2577  2577 D LiquidSystem: TEMPFRAME t=88377 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2808
-12-31 11:57:49.076  2577  2577 D LiquidSystem: TEMPFRAME t=88394 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2825
-12-31 11:57:49.093  2577  2577 D LiquidSystem: TEMPFRAME t=88410 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2841
-12-31 11:57:49.110  2577  2577 D LiquidSystem: TEMPFRAME t=88427 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2858
-12-31 11:57:49.126  2577  2577 D LiquidSystem: TEMPFRAME t=88444 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2875
-12-31 11:57:49.143  2577  2577 D LiquidSystem: TEMPFRAME t=88460 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2891
-12-31 11:57:49.160  2577  2577 D LiquidSystem: TEMPFRAME t=88477 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2908
-12-31 11:57:49.176  2577  2577 D LiquidSystem: TEMPFRAME t=88494 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2925
-12-31 11:57:49.193  2577  2577 D LiquidSystem: TEMPFRAME t=88510 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2941
-12-31 11:57:49.210  2577  2577 D LiquidSystem: TEMPFRAME t=88527 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2958
-12-31 11:57:49.226  2577  2577 D LiquidSystem: TEMPFRAME t=88544 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2975
-12-31 11:57:49.243  2577  2577 D LiquidSystem: TEMPFRAME t=88561 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=2992
-12-31 11:57:49.260  2577  2577 D LiquidSystem: TEMPFRAME t=88577 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3008
-12-31 11:57:49.276  2577  2577 D LiquidSystem: TEMPFRAME t=88594 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3025
-12-31 11:57:49.293  2577  2577 D LiquidSystem: TEMPFRAME t=88610 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3041
-12-31 11:57:49.310  2577  2577 D LiquidSystem: TEMPFRAME t=88627 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3058
-12-31 11:57:49.326  2577  2577 D LiquidSystem: TEMPFRAME t=88644 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3075
-12-31 11:57:49.343  2577  2577 D LiquidSystem: TEMPFRAME t=88660 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3091
-12-31 11:57:49.360  2577  2577 D LiquidSystem: TEMPFRAME t=88677 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3108
-12-31 11:57:49.376  2577  2577 D LiquidSystem: TEMPFRAME t=88694 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3125
-12-31 11:57:49.393  2577  2577 D LiquidSystem: TEMPFRAME t=88711 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3142
-12-31 11:57:49.394  2577  2597 I LiquidSystem: quiet two seconds: 0 layouts, 121 frames
-12-31 11:57:49.410  2577  2577 D LiquidSystem: TEMPFRAME t=88727 moving=false tick=false size=945x210 dirty=false w=945.0/945.0 h=210.0/210.0 anim=false resizedAgo=3158
-12-31 11:57:49.418  2577  2597 I TestRunner: finished: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: Could not write liquid_now_bar_status
-12-31 11:57:49.423  2577  2577 W LiquidSystem: java.lang.SecurityException: Permission denial, must have one of: [android.permission.WRITE_SECURE_SETTINGS]
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.os.Parcel.createException(Parcel.java:3041)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.os.Parcel.readException(Parcel.java:3024)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3174)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.provider.Settings$Global.putStringForUser(Settings.java:17007)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.provider.Settings$Global.putString(Settings.java:16848)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.put(NowBarController.kt:224)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.report(NowBarController.kt:217)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.reload(NowBarController.kt:140)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.access$reload(NowBarController.kt:33)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange$lambda$0(NowBarController.kt:78)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.$r8$lambda$CzZM8LLhGreDkbT7yxzvlQjWJa4(Unknown Source:0)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.guard(NowBarController.kt:230)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange(NowBarController.kt:78)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:154)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:170)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:188)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:224)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.lambda$dispatchChange$0(ContentObserver.java:304)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.ContentObserver.$r8$lambda$ZTAX5Dz0QB2gJk_nBFGhENlKHoI(Unknown Source:0)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.database.ContentObserver$$ExternalSyntheticLambda0.run(Unknown Source:10)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.os.Looper.loop(Looper.java:294)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at java.lang.reflect.Method.invoke(Native Method)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: Caused by: android.os.RemoteException: Remote stack trace:
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.enforceHasAtLeastOnePermission(SettingsProvider.java:2324)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.mutateGlobalSetting(SettingsProvider.java:1472)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.insertGlobalSetting(SettingsProvider.java:1426)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:458)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
-12-31 11:57:49.423  2577  2577 W LiquidSystem: 
-12-31 11:57:50.033  2577  2597 I TestRunner: run finished: 2 tests, 1 failed, 0 ignored
+12-31 12:01:35.147  2536  2558 I TestRunner: run started: 2 tests
+12-31 12:01:35.147  2536  2558 I TestRunner: started: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
+12-31 12:01:37.270  2536  2558 I LiquidSystem: test step: build the card
+12-31 12:01:38.223  2536  2558 I LiquidSystem: test step: attach
+12-31 12:01:42.232  2536  2558 I LiquidSystem: test step: check the glass and size
+12-31 12:01:44.236  2536  2558 I LiquidSystem: quiet two seconds: 0 layouts, 40 frames
+12-31 12:01:44.620  2536  2558 I LiquidSystem: test step: play a song
+12-31 12:01:45.858  2536  2558 I LiquidSystem: test step: skip to the next song
+12-31 12:01:50.337  2536  2558 I LiquidSystem: test step: Samsung expands the card
+12-31 12:01:54.355  2536  2558 I LiquidSystem: test step: switch off
+12-31 12:01:57.380  2536  2558 I TestRunner: finished: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
+12-31 12:01:57.598  2536  2558 I TestRunner: started: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
+12-31 12:02:05.184  2536  2558 I LiquidSystem: quiet two seconds: 0 layouts, 0 frames
+12-31 12:02:05.189  2536  2558 I TestRunner: finished: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: Could not write liquid_now_bar_status
+12-31 12:02:05.192  2536  2536 W LiquidSystem: java.lang.SecurityException: Permission denial, must have one of: [android.permission.WRITE_SECURE_SETTINGS]
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3174)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.provider.Settings$Global.putStringForUser(Settings.java:17007)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.provider.Settings$Global.putString(Settings.java:16848)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.put(NowBarController.kt:224)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.report(NowBarController.kt:217)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.reload(NowBarController.kt:140)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.access$reload(NowBarController.kt:33)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange$lambda$0(NowBarController.kt:78)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.$r8$lambda$CzZM8LLhGreDkbT7yxzvlQjWJa4(Unknown Source:0)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.guard(NowBarController.kt:230)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange(NowBarController.kt:78)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:154)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:170)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:188)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:224)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.lambda$dispatchChange$0(ContentObserver.java:304)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.$r8$lambda$ZTAX5Dz0QB2gJk_nBFGhENlKHoI(Unknown Source:0)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver$$ExternalSyntheticLambda0.run(Unknown Source:10)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Looper.loop(Looper.java:294)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: Caused by: android.os.RemoteException: Remote stack trace:
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.enforceHasAtLeastOnePermission(SettingsProvider.java:2324)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.mutateGlobalSetting(SettingsProvider.java:1472)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.insertGlobalSetting(SettingsProvider.java:1426)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:458)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-31 12:02:05.192  2536  2536 W LiquidSystem: 
+12-31 12:02:05.195  2536  2536 W LiquidSystem: Could not write liquid_now_bar_status
+12-31 12:02:05.195  2536  2536 W LiquidSystem: java.lang.SecurityException: Permission denial, must have one of: [android.permission.WRITE_SECURE_SETTINGS]
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3174)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.provider.Settings$Global.putStringForUser(Settings.java:17007)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.provider.Settings$Global.putString(Settings.java:16848)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.put(NowBarController.kt:224)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.report(NowBarController.kt:217)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.reload(NowBarController.kt:140)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.access$reload(NowBarController.kt:33)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange$lambda$0(NowBarController.kt:78)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.$r8$lambda$CzZM8LLhGreDkbT7yxzvlQjWJa4(Unknown Source:0)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.guard(NowBarController.kt:230)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange(NowBarController.kt:78)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:154)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:170)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:188)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:224)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.lambda$dispatchChange$0(ContentObserver.java:304)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.$r8$lambda$ZTAX5Dz0QB2gJk_nBFGhENlKHoI(Unknown Source:0)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver$$ExternalSyntheticLambda0.run(Unknown Source:10)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Looper.loop(Looper.java:294)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-31 12:02:05.483  2536  2558 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
