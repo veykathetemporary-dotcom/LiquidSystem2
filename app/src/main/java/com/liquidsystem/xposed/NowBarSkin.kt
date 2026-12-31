@@ -40,7 +40,8 @@ internal class NowBarSkin(
     private var config: NowBarConfig,
     private val wallpaper: () -> Wallpaper?,
     private val covers: () -> Unit,
-    private val guard: (() -> Unit) -> Unit
+    private val guard: (() -> Unit) -> Unit,
+    private val gaveUp: () -> Unit
 ) : ViewTreeObserver.OnPreDrawListener {
 
     private val density = card.resources.displayMetrics.density
@@ -70,6 +71,16 @@ internal class NowBarSkin(
     private var setX = Float.NaN
     private var setY = Float.NaN
     private val grownParents = WeakHashMap<View, Pair<Int, Int>>()
+    private var seenWidth = Int.MIN_VALUE
+    private var seenHeight = Int.MIN_VALUE
+    private var overrides = 0
+    private var overridesSince = 0L
+    private var remeasuredAt = 0L
+    private var skippedLastFrame = false
+
+    /** True once Samsung kept undoing our size, so size and position are left to Samsung. */
+    var geometryBlocked = false
+        private set
 
     private var contentHidden = false
     private var entrancePending = true
@@ -106,6 +117,8 @@ internal class NowBarSkin(
     fun update(next: NowBarConfig) {
         config = next
         renderer.config = next
+        geometryBlocked = false
+        overrides = 0
         if (!next.trackTransition && !next.dropletEntrance) renderer.cancelAnimations()
         card.invalidate()
     }
@@ -137,7 +150,12 @@ internal class NowBarSkin(
         hiddenImages.clear()
         clearedBackgrounds.forEach { (view, drawable) -> view.background = drawable }
         clearedBackgrounds.clear()
-        if (card.background === glass) card.background = background
+        if (card.background === glass) {
+            // A background can bring its own padding with it, so put the card's padding back after.
+            val keep = Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
+            card.background = background
+            card.setPadding(keep.left, keep.top, keep.right, keep.bottom)
+        }
         card.clipToOutline = clipToOutline
         unclipped.forEach { (parent, children, toPadding) ->
             parent.clipChildren = children
@@ -170,14 +188,18 @@ internal class NowBarSkin(
         covers()
         hideSamsungBackdrops()
 
-        if (config.customGeometry) {
-            if (!applyGeometry(now)) return false
+        if (config.customGeometry && !geometryBlocked) {
+            if (!applyGeometry(now)) {
+                skippedLastFrame = true
+                return false
+            }
         } else {
             releaseGeometry()
             renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
         }
+        skippedLastFrame = false
         val moving = renderer.step(now)
-        if (config.customGeometry) resizeCard()
+        if (config.customGeometry && !geometryBlocked) resizeCard()
         hideContent(renderer.showingTrack(now))
 
         val playing = renderer.isPlaying(now)
@@ -234,7 +256,10 @@ internal class NowBarSkin(
         }
     }
 
-    /** @return false to skip this frame while Samsung lays the card out at its own size. */
+    /**
+     * @return false to skip drawing one frame while the card is re-laid out. Never twice in a
+     * row: a cancelled frame holds back the whole System UI window.
+     */
     private fun applyGeometry(now: Long): Boolean {
         val params = card.layoutParams ?: return true
         val content = contentSignature()
@@ -246,25 +271,37 @@ internal class NowBarSkin(
         } else if (natural != null) {
             if (params.width != setWidth || params.height != setHeight) {
                 // Samsung asked for a new size (for example expanding the card).
-                samsungWidth = params.width
-                samsungHeight = params.height
+                // Only take the side Samsung changed; the other one still holds our own value.
+                if (params.width != setWidth) samsungWidth = params.width
+                if (params.height != setHeight) samsungHeight = params.height
                 natural = null
-                return false
-            }
-            if (content != signature) {
+                if (foughtTooOften(now)) {
+                    geometryBlocked = true
+                    releaseGeometry()
+                    gaveUp()
+                    return true
+                }
+            } else if (content != signature && now - remeasuredAt >= 250) {
                 // The content changed: give Samsung's own layout one pass to show what it needs.
+                remeasuredAt = now
                 params.width = samsungWidth
                 params.height = samsungHeight
                 card.layoutParams = params
                 natural = null
-                return false
+                return skippedLastFrame
             }
         }
         if (natural == null) {
-            if (card.isLayoutRequested) return true
+            // Wait until the size holds still, so Samsung's own animations are never fought.
+            if (card.isLayoutRequested || params.width != seenWidth || params.height != seenHeight) {
+                seenWidth = params.width
+                seenHeight = params.height
+                renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
+                card.postInvalidateOnAnimation()
+                return true
+            }
             natural = measureNatural()
             signature = content
-            renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
             setWidth = params.width
             setHeight = params.height
         }
@@ -280,6 +317,14 @@ internal class NowBarSkin(
         )
         renderer.setSize(width, height, now)
         return true
+    }
+
+    private fun foughtTooOften(now: Long): Boolean {
+        if (now - overridesSince > 3000) {
+            overridesSince = now
+            overrides = 0
+        }
+        return ++overrides > 6
     }
 
     private fun resizeCard() {

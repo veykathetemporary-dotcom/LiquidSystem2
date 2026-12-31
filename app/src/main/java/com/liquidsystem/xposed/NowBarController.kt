@@ -113,7 +113,7 @@ internal class NowBarController(private val log: (priority: Int, message: String
     private fun dress(card: ViewGroup) {
         if (!active || !card.isAttachedToWindow || skins.containsKey(card)) return
         if (!startChecked && !passesCrashLoopCheck()) return
-        val skin = NowBarSkin(card, cards[card] ?: return, config, { wallpaper }, ::suppressGradients) { guard(it) }
+        val skin = NowBarSkin(card, cards[card] ?: return, config, { wallpaper }, ::suppressGradients, { guard(it) }, { main.post { guard { report() } } })
         skins[card] = skin
         skin.attach()
         report()
@@ -127,8 +127,11 @@ internal class NowBarController(private val log: (priority: Int, message: String
         if (active) {
             if (wallpaper == null) refreshWallpaper()
             if (tracks == null) {
-                tracks = TrackWatcher(app, main) { packageName, title -> guard { onTrack(packageName, title) } }
-                    .also { it.start() }
+                // Song changes are an extra: if they cannot be watched, the glass still works.
+                val watcher = TrackWatcher(app, main) { packageName, title -> guard { onTrack(packageName, title) } }
+                runCatching { watcher.start() }
+                    .onSuccess { tracks = watcher }
+                    .onFailure { log(Log.WARN, "Cannot watch media sessions", it) }
             }
             cards.keys.toList().forEach { card -> skins[card]?.update(config) ?: dress(card) }
         } else {
@@ -204,7 +207,8 @@ internal class NowBarController(private val log: (priority: Int, message: String
             errors >= 3 -> "error" to "Turned itself off after repeated errors"
             switchedOff -> "off" to "Emergency off switch is set"
             !config.enabled -> "off" to "Turned off in the app"
-            skins.isNotEmpty() -> "active" to skins.values.map { it.name }.distinct().joinToString()
+            skins.isNotEmpty() -> "active" to skins.values.map { it.name }.distinct().joinToString() +
+                if (skins.values.any { it.geometryBlocked }) " (size controls paused: Samsung keeps resizing the card)" else ""
             else -> "loaded" to "No Now Bar card seen yet"
         }
         val line = "$state|$detail"

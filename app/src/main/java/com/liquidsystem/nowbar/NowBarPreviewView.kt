@@ -99,7 +99,8 @@ class NowBarPreviewView(context: Context) : View(context) {
         if (!glass.showingTrack(now)) drawContent(canvas, centerX, centerY, glass.layoutWidth, glass.layoutHeight)
         canvas.restore()
 
-        if (moving || config.liquidMovement > 0f) postInvalidateOnAnimation()
+        // Resting liquid motion runs at about 30 frames a second, the same as in System UI.
+        if (moving) postInvalidateOnAnimation() else if (config.liquidMovement > 0f) postInvalidateDelayed(33)
     }
 
     /** Sample artwork, text and controls, shrunk together when the bar is too small for them. */
