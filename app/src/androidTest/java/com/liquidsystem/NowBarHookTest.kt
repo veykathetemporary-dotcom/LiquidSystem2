@@ -227,8 +227,9 @@ class NowBarHookTest {
         Thread.sleep(500)
         onMain { NowBarController { _, message, error -> Log.w("LiquidSystem", message, error) }.onViewAttached(card) }
         Thread.sleep(3000)
-        val (layouts, _) = quietActivity(card)
+        val (layouts, frames) = quietActivity(card)
         assertTrue("still fighting over the size: $layouts layouts", layouts <= 2)
+        assertTrue("with liquid movement off nothing should redraw: $frames", frames <= 3)
         assertTrue("status was ${status()}", status().contains("size controls paused"))
     }
 

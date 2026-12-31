@@ -92,8 +92,6 @@ class LiquidGlassRenderer(private val density: Float) {
 
     val isSized get() = sized
 
-    fun debugState(now: Long) = "w=${width.value}/${width.target} h=${height.value}/${height.target} anim=${isAnimating(now)} resizedAgo=${if (resizedAt == NEVER) -1 else now - resizedAt}"
-
     /** Size to give the real view: spring motion only, always inside the user's limits. */
     val layoutWidth get() = limitWidth(width.value)
     val layoutHeight get() = limitHeight(height.value)

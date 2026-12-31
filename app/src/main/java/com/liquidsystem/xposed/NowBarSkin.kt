@@ -202,9 +202,10 @@ internal class NowBarSkin(
         if (config.customGeometry && !geometryBlocked) resizeCard()
         hideContent(renderer.showingTrack(now))
 
-        android.util.Log.d("LiquidSystem", "TEMPFRAME t=$now moving=$moving tick=$tickScheduled size=${card.width}x${card.height} dirty=${card.isDirty} ${renderer.debugState(now)}")
         val playing = renderer.isPlaying(now)
-        card.clipToOutline = clipToOutline && !playing
+        // Only on a change: this setter redraws the window even when the value stays the same.
+        val clip = clipToOutline && !playing
+        if (card.clipToOutline != clip) card.clipToOutline = clip
         if (moving) {
             card.postInvalidateOnAnimation()
         } else if (config.liquidMovement > 0f && !tickScheduled && isScreenOn()) {
