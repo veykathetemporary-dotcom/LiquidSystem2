@@ -53,7 +53,7 @@ internal class TrackWatcher(
     private val watched = HashMap<MediaSession.Token, Pair<MediaController, MediaController.Callback>>()
     private var last: String? = null
     private var running = false
-    private val listener = MediaSessionManager.OnActiveSessionsChangedListener { follow(it.orEmpty()) }
+    private val listener = MediaSessionManager.OnActiveSessionsChangedListener { runCatching { follow(it.orEmpty()) } }
     private val evaluate = Runnable { runCatching { check() } }
 
     fun start() {

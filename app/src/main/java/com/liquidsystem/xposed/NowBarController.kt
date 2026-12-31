@@ -182,7 +182,7 @@ internal class NowBarController(private val log: (priority: Int, message: String
     }
 
     /**
-     * Four System UI starts with the glass on within three minutes looks like a crash loop, so
+     * Four System UI starts with the glass on within fifteen minutes looks like a crash loop, so
      * the integration turns itself off until the user turns it on again.
      */
     private fun passesCrashLoopCheck(): Boolean {
@@ -190,7 +190,7 @@ internal class NowBarController(private val log: (priority: Int, message: String
         val app = context ?: return false
         val now = System.currentTimeMillis()
         val recent = Settings.Global.getString(app.contentResolver, NowBarKeys.STARTS).orEmpty()
-            .split(',').mapNotNull { it.toLongOrNull() }.filter { now - it in 0..180_000 } + now
+            .split(',').mapNotNull { it.toLongOrNull() }.filter { now - it in 0..900_000 } + now
         put(NowBarKeys.STARTS, recent.joinToString(","))
         if (recent.size >= 4) {
             switchedOff = true
@@ -198,7 +198,8 @@ internal class NowBarController(private val log: (priority: Int, message: String
             report()
             return false
         }
-        main.postDelayed({ put(NowBarKeys.STARTS, "") }, 90_000)
+        // Only ten crash-free minutes clear the count, so a slow loop is caught as well.
+        main.postDelayed({ put(NowBarKeys.STARTS, "") }, 600_000)
         return true
     }
 

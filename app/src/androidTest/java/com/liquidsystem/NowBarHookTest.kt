@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.ViewTreeObserver
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -226,6 +227,57 @@ class NowBarHookTest {
         assertTrue("still fighting over the size: $layouts layouts", layouts <= 2)
         assertTrue("with liquid movement off nothing should redraw: $frames", frames <= 3)
         assertTrue("status was ${status()}", status().contains("size controls paused"))
+    }
+
+    @Test
+    fun putsSamsungsViewsBackAfterItAnimatesACardAndTwoCardsShareAContainer() {
+        put(NowBarKeys.CONFIG, NowBarConfig(
+            enabled = true, customGeometry = true, collapsedWidth = 300f, collapsedHeight = 96f,
+            dropletEntrance = false, liquidMovement = 0f
+        ).encode())
+        lateinit var first: StandInNowBarMediaCardView
+        lateinit var second: StandInNowBarMediaCardView
+        lateinit var shared: LinearLayout
+        onMain {
+            shared = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+            first = StandInNowBarMediaCardView(activity).apply { addView(TextView(activity).apply { text = "Timer" }) }
+            second = StandInNowBarMediaCardView(activity).apply { addView(TextView(activity).apply { text = "Battery" }) }
+            shared.addView(first, LinearLayout.LayoutParams(px(200f), px(80f)))
+            shared.addView(second, LinearLayout.LayoutParams(px(200f), px(80f)))
+            val host = FrameLayout(activity)
+            host.addView(shared, FrameLayout.LayoutParams(px(200f), px(260f), Gravity.CENTER))
+            activity.setContentView(host)
+        }
+        Thread.sleep(500)
+        onMain {
+            val controller = NowBarController { _, message, error -> Log.w("LiquidSystem", message, error) }
+            controller.onViewAttached(first)
+            controller.onViewAttached(second)
+        }
+        Thread.sleep(4000)
+        onMain {
+            assertEquals("the container was not widened", px(300f).toFloat(), shared.layoutParams.width.toFloat(), 2f)
+            assertEquals(false, shared.clipChildren)
+        }
+
+        step("Samsung animates the first card")
+        for (dp in 84..104 step 4) {
+            onMain { first.layoutParams = first.layoutParams.also { it.height = px(dp.toFloat()) } }
+            Thread.sleep(16)
+        }
+        onMain { first.layoutParams = first.layoutParams.also { it.height = px(105f) } }
+        Thread.sleep(3000)
+        put(NowBarKeys.OFF, "1")
+        Thread.sleep(2000)
+        onMain {
+            assertEquals("Samsung's final height was lost", px(105f), first.layoutParams.height)
+            assertEquals(px(80f), second.layoutParams.height)
+            assertEquals(px(200f), first.layoutParams.width)
+            assertEquals(px(200f), second.layoutParams.width)
+            assertEquals("the container kept our width", px(200f), shared.layoutParams.width)
+            assertEquals(px(260f), shared.layoutParams.height)
+            assertEquals("the container kept our clipping", true, shared.clipChildren)
+        }
     }
 
     private fun song(name: String) =

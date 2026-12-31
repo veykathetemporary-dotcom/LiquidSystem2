@@ -28,6 +28,26 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+/** How a container clipped before any card changed it; shared by every card inside it. */
+private class Clip(val children: Boolean, val padding: Boolean) {
+    var users = 0
+}
+
+/** A container that was made bigger: Samsung's own size, and the size last written to it. */
+private class Grown(var width: Int, var height: Int) {
+    var setWidth = width
+    var setHeight = height
+    var users = 0
+}
+
+// Cards can share a container, so its original values are kept once, not once per card.
+private val clips = WeakHashMap<ViewGroup, Clip>()
+private val growths = WeakHashMap<View, Grown>()
+
+private const val SIZE = 0
+private const val PADDING = 1
+private const val PARENT = 2
+
 /**
  * Re-dresses one of Samsung's Now Bar cards in liquid glass. Samsung's own text, artwork and
  * buttons stay where they are and keep working. Every changed property is remembered and put
@@ -51,7 +71,7 @@ internal class NowBarSkin(
 
     private var background: Drawable? = card.background
     private val clipToOutline = card.clipToOutline
-    private val unclipped = mutableListOf<Triple<ViewGroup, Boolean, Boolean>>()
+    private val unclipped = mutableListOf<ViewGroup>()
     private val clearedBackgrounds = WeakHashMap<View, Drawable>()
     private val hiddenImages = WeakHashMap<View, Float>()
     private val hiddenContent = WeakHashMap<View, Float>()
@@ -70,10 +90,10 @@ internal class NowBarSkin(
     private var baseY = card.translationY
     private var setX = Float.NaN
     private var setY = Float.NaN
-    private val grownParents = WeakHashMap<View, Pair<Int, Int>>()
+    private val grownParents = mutableSetOf<View>()
     private var seenWidth = Int.MIN_VALUE
     private var seenHeight = Int.MIN_VALUE
-    private var overrides = 0
+    private val overrides = IntArray(3)
     private var overridesSince = 0L
     private var remeasuredAt = 0L
     private var skippedLastFrame = false
@@ -103,7 +123,9 @@ internal class NowBarSkin(
         var parent = card.parent
         var level = 0
         while (parent is ViewGroup && level < 4) {
-            unclipped += Triple(parent, parent.clipChildren, parent.clipToPadding)
+            val container = parent
+            clips.getOrPut(container) { Clip(container.clipChildren, container.clipToPadding) }.users++
+            unclipped += container
             parent.clipChildren = false
             parent.clipToPadding = false
             parent = parent.parent
@@ -118,7 +140,7 @@ internal class NowBarSkin(
         config = next
         renderer.config = next
         geometryBlocked = false
-        overrides = 0
+        overrides.fill(0)
         if (!next.trackTransition && !next.dropletEntrance) renderer.cancelAnimations()
         card.invalidate()
     }
@@ -148,21 +170,26 @@ internal class NowBarSkin(
         hiddenContent.clear()
         hiddenImages.forEach { (view, alpha) -> view.alpha = alpha }
         hiddenImages.clear()
-        clearedBackgrounds.forEach { (view, drawable) -> view.background = drawable }
+        clearedBackgrounds.forEach { (view, drawable) -> putBack(view, drawable) }
         clearedBackgrounds.clear()
-        if (card.background === glass) {
-            // A background can bring its own padding with it, so put the card's padding back after.
-            val keep = Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
-            card.background = background
-            card.setPadding(keep.left, keep.top, keep.right, keep.bottom)
-        }
+        if (card.background === glass) putBack(card, background)
         card.clipToOutline = clipToOutline
-        unclipped.forEach { (parent, children, toPadding) ->
-            parent.clipChildren = children
-            parent.clipToPadding = toPadding
+        unclipped.forEach { parent ->
+            val clip = clips[parent] ?: return@forEach
+            if (--clip.users > 0) return@forEach
+            parent.clipChildren = clip.children
+            parent.clipToPadding = clip.padding
+            clips.remove(parent)
         }
         unclipped.clear()
         card.invalidate()
+    }
+
+    /** A background can bring its own padding with it, so the view's padding is put back after. */
+    private fun putBack(view: View, drawable: Drawable?) {
+        val keep = Padding(view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom)
+        view.background = drawable
+        view.setPadding(keep.left, keep.top, keep.right, keep.bottom)
     }
 
     override fun onPreDraw(): Boolean {
@@ -193,13 +220,17 @@ internal class NowBarSkin(
                 skippedLastFrame = true
                 return false
             }
-        } else {
+        }
+        if (!config.customGeometry || geometryBlocked) {
             releaseGeometry()
             renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
         }
         skippedLastFrame = false
         val moving = renderer.step(now)
-        if (config.customGeometry && !geometryBlocked) resizeCard()
+        if (config.customGeometry && !geometryBlocked) {
+            resizeCard(now)
+            if (geometryBlocked) releaseGeometry()
+        }
         hideContent(renderer.showingTrack(now))
 
         val playing = renderer.isPlaying(now)
@@ -208,7 +239,7 @@ internal class NowBarSkin(
         if (card.clipToOutline != clip) card.clipToOutline = clip
         if (moving) {
             card.postInvalidateOnAnimation()
-        } else if (config.liquidMovement > 0f && !tickScheduled && isScreenOn()) {
+        } else if (config.liquidMovement > 0f && !tickScheduled && isScreenOn() && !isFadedOut()) {
             // Idle liquid motion runs at about 30 frames a second to spare the battery.
             tickScheduled = true
             card.postDelayed(tick, 33)
@@ -277,12 +308,8 @@ internal class NowBarSkin(
                 if (params.width != setWidth) samsungWidth = params.width
                 if (params.height != setHeight) samsungHeight = params.height
                 natural = null
-                if (foughtTooOften(now)) {
-                    geometryBlocked = true
-                    releaseGeometry()
-                    gaveUp()
-                    return true
-                }
+                noteOverride(SIZE, now)
+                if (geometryBlocked) return true
             } else if (content != signature && now - remeasuredAt >= 250) {
                 // The content changed: give Samsung's own layout one pass to show what it needs.
                 remeasuredAt = now
@@ -294,6 +321,9 @@ internal class NowBarSkin(
             }
         }
         if (natural == null) {
+            // Samsung may still be animating: keep its newest size, which is the one to put back.
+            if (params.width != setWidth) samsungWidth = params.width
+            if (params.height != setHeight) samsungHeight = params.height
             // Wait until the size holds still, so Samsung's own animations are never fought.
             if (card.isLayoutRequested || params.width != seenWidth || params.height != seenHeight) {
                 seenWidth = params.width
@@ -321,15 +351,19 @@ internal class NowBarSkin(
         return true
     }
 
-    private fun foughtTooOften(now: Long): Boolean {
+    /** Samsung undid something we set. Too often in a row means we stop, instead of looping. */
+    private fun noteOverride(kind: Int, now: Long) {
         if (now - overridesSince > 3000) {
             overridesSince = now
-            overrides = 0
+            overrides.fill(0)
         }
-        return ++overrides > 6
+        if (++overrides[kind] > 6 && !geometryBlocked) {
+            geometryBlocked = true
+            gaveUp()
+        }
     }
 
-    private fun resizeCard() {
+    private fun resizeCard(now: Long) {
         val size = natural ?: return
         val params = card.layoutParams ?: return
         val width = renderer.layoutWidth.roundToInt()
@@ -341,25 +375,37 @@ internal class NowBarSkin(
         }
         setWidth = width
         setHeight = height
-        growParents(width, height)
-        applyPadding(size.expanded)
+        growParents(width, height, now)
+        applyPadding(size.expanded, now)
         applyPosition(size)
         scaleContent(min(1f, min(width / size.needWidth, height / size.needHeight)))
     }
 
     /** A parent with a fixed size would cut off (and ignore touches on) a larger card. */
-    private fun growParents(width: Int, height: Int) {
+    private fun growParents(width: Int, height: Int, now: Long) {
         var parent = card.parent
         var level = 0
         while (parent is ViewGroup && level < 2) {
             val params = parent.layoutParams
             if (params != null) {
+                var grown = growths[parent]
+                if (grown != null && (params.width != grown.setWidth || params.height != grown.setHeight)) {
+                    // Samsung gave the container a new size; that is now the one to put back.
+                    if (params.width != grown.setWidth) grown.width = params.width
+                    if (params.height != grown.setHeight) grown.height = params.height
+                    grown.setWidth = params.width
+                    grown.setHeight = params.height
+                    noteOverride(PARENT, now)
+                }
                 val wider = params.width in 1 until width
                 val taller = params.height in 1 until height
                 if (wider || taller) {
-                    if (parent !in grownParents) grownParents[parent] = params.width to params.height
+                    if (grown == null) grown = Grown(params.width, params.height).also { growths[parent] = it }
+                    if (grownParents.add(parent)) grown.users++
                     if (wider) params.width = width
                     if (taller) params.height = height
+                    grown.setWidth = params.width
+                    grown.setHeight = params.height
                     parent.layoutParams = params
                 }
             }
@@ -368,9 +414,21 @@ internal class NowBarSkin(
         }
     }
 
-    private fun applyPadding(expanded: Boolean) {
+    private fun applyPadding(expanded: Boolean, now: Long) {
         val current = Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
-        if (current != setPadding) padding = current
+        val last = setPadding
+        if (last == null) {
+            padding = current
+        } else if (current != last) {
+            // Take only the sides Samsung changed; the others still include our extra space.
+            padding = Padding(
+                if (current.left != last.left) current.left else padding.left,
+                if (current.top != last.top) current.top else padding.top,
+                if (current.right != last.right) current.right else padding.right,
+                if (current.bottom != last.bottom) current.bottom else padding.bottom
+            )
+            noteOverride(PADDING, now)
+        }
         val extra = (config.contentPadding * density).roundToInt()
         val spacing = if (expanded) (config.expandedSpacing * density / 2f).roundToInt() else 0
         val wanted = Padding(padding.left + extra, padding.top + extra + spacing, padding.right + extra, padding.bottom + extra + spacing)
@@ -419,10 +477,14 @@ internal class NowBarSkin(
         setX = Float.NaN
         setY = Float.NaN
         scaleContent(1f)
-        grownParents.forEach { (view, size) ->
+        grownParents.forEach { view ->
+            val grown = growths[view] ?: return@forEach
+            if (--grown.users > 0) return@forEach
+            growths.remove(view)
             view.layoutParams?.let {
-                it.width = size.first
-                it.height = size.second
+                // Only undo our own value; if Samsung has changed it since, Samsung's stays.
+                if (it.width == grown.setWidth) it.width = grown.width
+                if (it.height == grown.setHeight) it.height = grown.height
                 view.layoutParams = it
             }
         }
@@ -480,6 +542,9 @@ internal class NowBarSkin(
 
     private fun contentSignature(): Int =
         descendants(card).fold(1) { hash, view -> 31 * hash + view.visibility + 17 * System.identityHashCode(view) }
+
+    /** System UI often hides things by fading them out, which still counts as "shown". */
+    private fun isFadedOut() = generateSequence<View>(card) { it.parent as? View }.any { it.alpha == 0f }
 
     private fun isScreenOn() =
         card.context.getSystemService(PowerManager::class.java)?.isInteractive == true
