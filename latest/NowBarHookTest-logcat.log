@@ -1,93 +1,16 @@
 --------- beginning of main
-12-31 12:01:35.147  2536  2558 I TestRunner: run started: 2 tests
-12-31 12:01:35.147  2536  2558 I TestRunner: started: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
-12-31 12:01:37.270  2536  2558 I LiquidSystem: test step: build the card
-12-31 12:01:38.223  2536  2558 I LiquidSystem: test step: attach
-12-31 12:01:42.232  2536  2558 I LiquidSystem: test step: check the glass and size
-12-31 12:01:44.236  2536  2558 I LiquidSystem: quiet two seconds: 0 layouts, 40 frames
-12-31 12:01:44.620  2536  2558 I LiquidSystem: test step: play a song
-12-31 12:01:45.858  2536  2558 I LiquidSystem: test step: skip to the next song
-12-31 12:01:50.337  2536  2558 I LiquidSystem: test step: Samsung expands the card
-12-31 12:01:54.355  2536  2558 I LiquidSystem: test step: switch off
-12-31 12:01:57.380  2536  2558 I TestRunner: finished: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
-12-31 12:01:57.598  2536  2558 I TestRunner: started: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
-12-31 12:02:05.184  2536  2558 I LiquidSystem: quiet two seconds: 0 layouts, 0 frames
-12-31 12:02:05.189  2536  2558 I TestRunner: finished: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: Could not write liquid_now_bar_status
-12-31 12:02:05.192  2536  2536 W LiquidSystem: java.lang.SecurityException: Permission denial, must have one of: [android.permission.WRITE_SECURE_SETTINGS]
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Parcel.createException(Parcel.java:3041)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Parcel.readException(Parcel.java:3024)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3174)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.provider.Settings$Global.putStringForUser(Settings.java:17007)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.provider.Settings$Global.putString(Settings.java:16848)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.put(NowBarController.kt:224)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.report(NowBarController.kt:217)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.reload(NowBarController.kt:140)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.access$reload(NowBarController.kt:33)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange$lambda$0(NowBarController.kt:78)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.$r8$lambda$CzZM8LLhGreDkbT7yxzvlQjWJa4(Unknown Source:0)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.guard(NowBarController.kt:230)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange(NowBarController.kt:78)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:154)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:170)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:188)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:224)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.lambda$dispatchChange$0(ContentObserver.java:304)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.$r8$lambda$ZTAX5Dz0QB2gJk_nBFGhENlKHoI(Unknown Source:0)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.database.ContentObserver$$ExternalSyntheticLambda0.run(Unknown Source:10)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.os.Looper.loop(Looper.java:294)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at java.lang.reflect.Method.invoke(Native Method)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: Caused by: android.os.RemoteException: Remote stack trace:
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.enforceHasAtLeastOnePermission(SettingsProvider.java:2324)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.mutateGlobalSetting(SettingsProvider.java:1472)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.insertGlobalSetting(SettingsProvider.java:1426)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at com.android.providers.settings.SettingsProvider.call(SettingsProvider.java:458)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
-12-31 12:02:05.192  2536  2536 W LiquidSystem: 
-12-31 12:02:05.195  2536  2536 W LiquidSystem: Could not write liquid_now_bar_status
-12-31 12:02:05.195  2536  2536 W LiquidSystem: java.lang.SecurityException: Permission denial, must have one of: [android.permission.WRITE_SECURE_SETTINGS]
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Parcel.createException(Parcel.java:3041)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Parcel.readException(Parcel.java:3024)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:764)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.provider.Settings$NameValueCache.putStringForUser(Settings.java:3174)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.provider.Settings$Global.putStringForUser(Settings.java:17007)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.provider.Settings$Global.putString(Settings.java:16848)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.put(NowBarController.kt:224)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.report(NowBarController.kt:217)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.reload(NowBarController.kt:140)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.access$reload(NowBarController.kt:33)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange$lambda$0(NowBarController.kt:78)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.$r8$lambda$CzZM8LLhGreDkbT7yxzvlQjWJa4(Unknown Source:0)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController.guard(NowBarController.kt:230)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.liquidsystem.xposed.NowBarController$start$observer$1.onChange(NowBarController.kt:78)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:154)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:170)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:188)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.onChange(ContentObserver.java:224)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.lambda$dispatchChange$0(ContentObserver.java:304)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver.$r8$lambda$ZTAX5Dz0QB2gJk_nBFGhENlKHoI(Unknown Source:0)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.database.ContentObserver$$ExternalSyntheticLambda0.run(Unknown Source:10)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.os.Looper.loop(Looper.java:294)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at java.lang.reflect.Method.invoke(Native Method)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-12-31 12:02:05.195  2536  2536 W LiquidSystem: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-12-31 12:02:05.483  2536  2558 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
+12-31 12:07:00.372  2566  2586 I TestRunner: run started: 2 tests
+12-31 12:07:00.372  2566  2586 I TestRunner: started: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
+12-31 12:07:02.523  2566  2586 I LiquidSystem: test step: build the card
+12-31 12:07:04.984  2566  2586 I LiquidSystem: test step: attach
+12-31 12:07:08.994  2566  2586 I LiquidSystem: test step: check the glass and size
+12-31 12:07:11.121  2566  2586 I LiquidSystem: quiet two seconds: 0 layouts, 27 frames
+12-31 12:07:11.893  2566  2586 I LiquidSystem: test step: play a song
+12-31 12:07:13.172  2566  2586 I LiquidSystem: test step: skip to the next song
+12-31 12:07:17.792  2566  2586 I LiquidSystem: test step: Samsung expands the card
+12-31 12:07:21.930  2566  2586 I LiquidSystem: test step: switch off
+12-31 12:07:25.081  2566  2586 I TestRunner: finished: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
+12-31 12:07:25.747  2566  2586 I TestRunner: started: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
+12-31 12:07:33.468  2566  2586 I LiquidSystem: quiet two seconds: 0 layouts, 0 frames
+12-31 12:07:33.487  2566  2586 I TestRunner: finished: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
+12-31 12:07:34.202  2566  2586 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
