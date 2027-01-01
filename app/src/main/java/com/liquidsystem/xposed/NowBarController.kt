@@ -130,7 +130,7 @@ internal class NowBarController(private val log: (priority: Int, message: String
             .filter { it.isAttachedToWindow }
             .map { it.parent as? View ?: it }
             .distinct()
-        val screen = wallpaper?.let { "${it.bitmap.width}x${it.bitmap.height}" } ?: "none"
+        val screen = wallpaper?.bitmap?.let { "${it.width}x${it.height}" } ?: "none"
         val header = "wallpaper=$screen errors=$errors last=$lastError\n" +
             skins.values.joinToString("") { it.describe() + "\n" }
         put(NowBarKeys.LAYOUT, header.take(1500) + describeLayout(containers, 6000))
