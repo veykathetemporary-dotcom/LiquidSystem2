@@ -1,5 +1,5 @@
 --------- beginning of main
-01-01 00:44:40.304  2477  2497 I TestRunner: run started: 1 tests
-01-01 00:44:40.305  2477  2497 I TestRunner: started: controlsSaveAndDoNotUndoEachOther(com.liquidsystem.NowBarPageTest)
-01-01 00:45:11.229  2477  2497 I TestRunner: finished: controlsSaveAndDoNotUndoEachOther(com.liquidsystem.NowBarPageTest)
-01-01 00:45:11.232  2477  2497 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+01-01 17:54:49.357  2471  2491 I TestRunner: run started: 1 tests
+01-01 17:54:49.357  2471  2491 I TestRunner: started: controlsSaveAndDoNotUndoEachOther(com.liquidsystem.NowBarPageTest)
+01-01 17:55:10.747  2471  2491 I TestRunner: finished: controlsSaveAndDoNotUndoEachOther(com.liquidsystem.NowBarPageTest)
+01-01 17:55:10.753  2471  2491 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
