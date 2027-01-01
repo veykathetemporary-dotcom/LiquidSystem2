@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.Drawable
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
@@ -11,6 +13,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.Button
 import android.widget.FrameLayout
@@ -282,6 +285,58 @@ class NowBarHookTest {
             assertEquals(px(260f), shared.layoutParams.height)
             assertEquals("the container kept our clipping", true, shared.clipChildren)
         }
+    }
+
+    /** Built like the media card on a Galaxy S25: painted layers stacked on top of each other. */
+    @Test
+    fun glassReplacesTheCardSamsungPaintsAndIsNotBuriedUnderIt() {
+        put(NowBarKeys.CONFIG, NowBarConfig(enabled = true, dropletEntrance = false, liquidMovement = 0f).encode())
+        fun paint() = GradientDrawable().apply { setColor(Color.RED); cornerRadius = px(32f).toFloat() }
+        lateinit var card: StandInNowBarMediaCardView
+        lateinit var pill: FrameLayout
+        val layers = mutableListOf<Pair<View, Drawable>>()
+        onMain {
+            fun layer(viewId: Int) = FrameLayout(activity).apply {
+                id = viewId
+                background = paint()
+                layers += this to background
+            }
+            card = StandInNowBarMediaCardView(activity)
+            pill = layer(R.id.nowbar_cardview_background).apply { clipToOutline = true }
+            val content = FrameLayout(activity).apply { id = R.id.normal_content_rootview }
+            content.addView(layer(R.id.stack_background_cardview), FrameLayout.LayoutParams(-1, -1))
+            content.addView(layer(R.id.nowbar_card_border_stroke_view), FrameLayout.LayoutParams(-1, -1))
+            content.addView(TextView(activity).apply { text = "Song"; setTextColor(Color.WHITE) })
+            pill.addView(content, FrameLayout.LayoutParams(-1, -1))
+            card.addView(pill, FrameLayout.LayoutParams(-1, -1))
+            val opened = layer(R.id.expand_content_rootview).apply { alpha = 0f }
+            card.addView(opened, FrameLayout.LayoutParams(px(360f), px(300f), Gravity.CENTER))
+            val host = FrameLayout(activity).apply { setBackgroundColor(Color.rgb(16, 24, 48)) }
+            host.addView(card, FrameLayout.LayoutParams(px(240f), px(64f), Gravity.CENTER))
+            activity.setContentView(host)
+        }
+        Thread.sleep(500)
+        onMain { NowBarController { _, message, error -> Log.w("LiquidSystem", message, error) }.onViewAttached(card) }
+        Thread.sleep(3000)
+
+        fun redness(): Int {
+            val at = IntArray(2)
+            onMain { pill.getLocationOnScreen(at) }
+            val screen = instrumentation.uiAutomation.takeScreenshot()
+            val pixel = screen.getPixel(at[0] + pill.width * 3 / 4, at[1] + pill.height / 2)
+            return Color.red(pixel) - Color.blue(pixel)
+        }
+        Shots.screen("hook-standin-layers")
+        assertTrue("Samsung's paint still shows over the glass: ${redness()}", redness() < 60)
+        onMain {
+            assertTrue("the glass is not on the visible card", pill.background.javaClass.simpleName == "GlassDrawable")
+            layers.forEach { (view, original) -> assertNotSame(original, view.background) }
+        }
+
+        put(NowBarKeys.OFF, "1")
+        Thread.sleep(1500)
+        onMain { layers.forEach { (view, original) -> assertSame("a layer was not restored", original, view.background) } }
+        assertTrue("Samsung's card did not come back", redness() > 150)
     }
 
     private fun song(name: String) =

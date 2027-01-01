@@ -87,9 +87,11 @@ internal class NowBarController(private val log: (priority: Int, message: String
         app.registerReceiver(object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) = guard {
                 skins.values.toList().forEach { it.playEntrance() }
+                // Right after a restart the wallpaper may not be readable yet, so try again.
+                if (active && wallpaper?.bitmap == null) refreshWallpaper()
                 scheduleSnapshot()
             }
-        }, IntentFilter(Intent.ACTION_SCREEN_ON))
+        }, IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_USER_PRESENT) })
         WallpaperManager.getInstance(app).addOnColorsChangedListener(
             { _: WallpaperColors?, _: Int -> if (active) refreshWallpaper() },
             main
@@ -108,7 +110,10 @@ internal class NowBarController(private val log: (priority: Int, message: String
                 if (listened.put(view, true) == null) {
                     view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                         override fun onViewAttachedToWindow(v: View) = Unit
-                        override fun onViewDetachedFromWindow(v: View) = guard { skins.remove(view)?.restore() }
+                        override fun onViewDetachedFromWindow(v: View) = guard {
+                            skins.remove(view)?.restore()
+                            main.post { guard { report() } }
+                        }
                     })
                 }
                 // Change it after the current attach pass, not in the middle of it.
@@ -127,10 +132,14 @@ internal class NowBarController(private val log: (priority: Int, message: String
     private fun writeSnapshot() {
         // The holder of the card stack shows every card, including any with an unexpected name.
         val containers = (stacks.keys.toList().ifEmpty { cards.keys.toList() })
-            .filter { it.isAttachedToWindow }
+            // A hidden bar would only overwrite the useful picture taken while it was showing.
+            .filter { view -> view.isAttachedToWindow && generateSequence(view) { it.parent as? View }.none { it.alpha == 0f } }
             .map { it.parent as? View ?: it }
             .distinct()
-        val screen = wallpaper?.bitmap?.let { "${it.width}x${it.height}" } ?: "none"
+        if (containers.isEmpty()) return
+        val screen = wallpaper?.let { found ->
+            (found.bitmap?.let { "${it.width}x${it.height}" } ?: "none") + " [${found.note}]"
+        } ?: "not read yet"
         val header = "wallpaper=$screen errors=$errors last=$lastError\n" +
             skins.values.joinToString("") { it.describe() + "\n" }
         put(NowBarKeys.LAYOUT, header.take(1500) + describeLayout(containers, 6000))

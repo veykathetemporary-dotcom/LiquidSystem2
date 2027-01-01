@@ -5,18 +5,21 @@ import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.Handler
 import android.os.ParcelFileDescriptor
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
 
 /** The lock screen picture the glass bends, plus the screen size it is stretched over. */
-internal class Wallpaper(val bitmap: Bitmap?, val screenWidth: Int, val screenHeight: Int)
+internal class Wallpaper(val bitmap: Bitmap?, val screenWidth: Int, val screenHeight: Int, val note: String)
 
 /**
  * Reads the current wallpaper with System UI's own permissions. A live wallpaper has no picture
@@ -25,22 +28,43 @@ internal class Wallpaper(val bitmap: Bitmap?, val screenWidth: Int, val screenHe
 @RequiresApi(33)
 internal fun loadWallpaper(context: Context): Wallpaper {
     val screen = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
-    val bitmap = runCatching {
-        val manager = WallpaperManager.getInstance(context)
-        val file: ParcelFileDescriptor? = manager.getWallpaperFile(WallpaperManager.FLAG_LOCK)
-            ?: if (manager.wallpaperInfo == null) manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM) else null
-        file?.use { descriptor ->
-            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFileDescriptor(descriptor.fileDescriptor, null, size)
-            val options = BitmapFactory.Options().apply {
-                inSampleSize = 1
-                while (size.outWidth / (inSampleSize * 2) >= 540) inSampleSize *= 2
-            }
-            android.system.Os.lseek(descriptor.fileDescriptor, 0, android.system.OsConstants.SEEK_SET)
-            BitmapFactory.decodeFileDescriptor(descriptor.fileDescriptor, null, options)
-        }
-    }.getOrNull()
-    return Wallpaper(bitmap, screen.width(), screen.height())
+    val manager = WallpaperManager.getInstance(context)
+    val note = StringBuilder()
+    fun attempt(label: String, read: () -> Bitmap?): Bitmap? = runCatching(read)
+        .onFailure { note.append(label).append(':').append(it.javaClass.simpleName).append(' ') }
+        .onSuccess { note.append(label).append(if (it == null) ":empty " else ":ok ") }
+        .getOrNull()
+
+    val live = runCatching { manager.wallpaperInfo }.getOrNull()
+    if (live != null) note.append("live=").append(live.packageName).append(' ')
+
+    var bitmap = attempt("lockFile") { decode(manager.getWallpaperFile(WallpaperManager.FLAG_LOCK)) }
+    if (bitmap == null && live == null) {
+        bitmap = attempt("systemFile") { decode(manager.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)) }
+    }
+    if (bitmap == null && Build.VERSION.SDK_INT >= 34) {
+        bitmap = attempt("lockImage") { picture(manager.getDrawable(WallpaperManager.FLAG_LOCK)) }
+    }
+    // For a live wallpaper this would return the factory picture, which is not what is on screen.
+    if (bitmap == null && live == null) bitmap = attempt("systemImage") { picture(manager.drawable) }
+    return Wallpaper(bitmap, screen.width(), screen.height(), note.toString().trim())
+}
+
+private fun decode(file: ParcelFileDescriptor?): Bitmap? = file?.use { descriptor ->
+    val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFileDescriptor(descriptor.fileDescriptor, null, size)
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = 1
+        while (size.outWidth / (inSampleSize * 2) >= 540) inSampleSize *= 2
+    }
+    android.system.Os.lseek(descriptor.fileDescriptor, 0, android.system.OsConstants.SEEK_SET)
+    BitmapFactory.decodeFileDescriptor(descriptor.fileDescriptor, null, options)
+}
+
+private fun picture(drawable: Drawable?): Bitmap? {
+    val source = (drawable as? BitmapDrawable)?.bitmap ?: return null
+    if (source.width <= 1080) return source.copy(Bitmap.Config.ARGB_8888, false)
+    return Bitmap.createScaledBitmap(source, 720, source.height * 720 / source.width, true)
 }
 
 /** Reports a new song from whichever media session is playing. */

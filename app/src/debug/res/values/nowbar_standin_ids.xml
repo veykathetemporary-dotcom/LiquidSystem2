@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Samsung's view names, for the stand-in card the emulator test builds. -->
+<resources>
+    <item type="id" name="nowbar_cardview_background" />
+    <item type="id" name="normal_content_rootview" />
+    <item type="id" name="stack_background_cardview" />
+    <item type="id" name="nowbar_card_border_stroke_view" />
+    <item type="id" name="expand_content_rootview" />
+</resources>

@@ -44,6 +44,29 @@ private class Grown(var width: Int, var height: Int) {
 private val clips = WeakHashMap<ViewGroup, Clip>()
 private val growths = WeakHashMap<View, Grown>()
 
+// Samsung's view names, as found on a Galaxy S25: the card that is the visible bar, the expanded
+// player, layers that paint over the bar, and the coloured lighting behind the content.
+private const val PILL_ID = "nowbar_cardview_background"
+private const val EXPANDED_ID = "expand_content_rootview"
+private val PAINT_IDS = setOf("stack_background_cardview", "nowbar_card_border_stroke_view")
+private val LIGHT_IDS = setOf("background_shader_parent")
+
+/** Draws nothing, but keeps the original's rounded shape so content is still clipped to it. */
+internal class MutedDrawable(val original: Drawable) : Drawable() {
+    override fun draw(canvas: Canvas) = Unit
+    override fun getOutline(outline: Outline) {
+        original.bounds = bounds
+        original.getOutline(outline)
+        outline.alpha = 0f
+    }
+
+    override fun setAlpha(alpha: Int) = Unit
+    override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.TRANSPARENT
+}
+
 private const val SIZE = 0
 private const val PADDING = 1
 private const val PARENT = 2
@@ -65,14 +88,28 @@ internal class NowBarSkin(
 ) : ViewTreeObserver.OnPreDrawListener {
 
     private val density = card.resources.displayMetrics.density
+    private val names = WeakHashMap<View, String>()
+
+    // The glass takes the place of the card Samsung actually draws the bar with.
+    private val pill: View = descendants(card, 4).firstOrNull { idName(it).startsWith(PILL_ID) } ?: card
+    private val expanded: View? = descendants(card, 4).firstOrNull { idName(it) == EXPANDED_ID }
+    // Inner spacing goes on the content, not on the bar itself.
+    private val padded: View = (pill as? ViewGroup)?.takeIf { it !== card }?.let { group ->
+        (0 until group.childCount).map { group.getChildAt(it) }.firstOrNull { idName(it) == "normal_content_rootview" }
+    } ?: card
+
     private val renderer = LiquidGlassRenderer(density).also { it.config = config }
-    private val glass = GlassDrawable()
+    private val glass = GlassDrawable(pill, renderer)
+    private val expandedRenderer = expanded?.let { LiquidGlassRenderer(density).also { r -> r.config = config } }
+    private val expandedGlass = expanded?.let { view -> GlassDrawable(view, expandedRenderer!!) }
     private var appliedWallpaper: Wallpaper? = null
 
-    private var background: Drawable? = card.background
-    private val clipToOutline = card.clipToOutline
+    private var background: Drawable? = pill.background
+    private var expandedBackground: Drawable? = expanded?.background
+    private val clipToOutline = pill.clipToOutline
+    private var frames = 0
     private val unclipped = mutableListOf<ViewGroup>()
-    private val clearedBackgrounds = WeakHashMap<View, Drawable>()
+    private val muted = WeakHashMap<View, MutedDrawable>()
     private val hiddenImages = WeakHashMap<View, Float>()
     private val hiddenContent = WeakHashMap<View, Float>()
 
@@ -84,7 +121,7 @@ internal class NowBarSkin(
     private var setHeight = 0
     private var natural: Natural? = null
     private var signature = 0
-    private var padding = Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
+    private var padding = paddingOf(padded)
     private var setPadding: Padding? = null
     private var baseX = card.translationX
     private var baseY = card.translationY
@@ -107,7 +144,7 @@ internal class NowBarSkin(
     private var tickScheduled = false
     private val tick = Runnable {
         tickScheduled = false
-        card.invalidate()
+        redraw()
     }
 
     private class Natural(
@@ -120,9 +157,9 @@ internal class NowBarSkin(
     private data class Padding(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
     fun attach() {
-        var parent = card.parent
+        var parent = pill.parent
         var level = 0
-        while (parent is ViewGroup && level < 4) {
+        while (parent is ViewGroup && level < 5) {
             val container = parent
             clips.getOrPut(container) { Clip(container.clipChildren, container.clipToPadding) }.users++
             unclipped += container
@@ -131,37 +168,38 @@ internal class NowBarSkin(
             parent = parent.parent
             level++
         }
-        card.background = glass
+        cover()
         card.viewTreeObserver.addOnPreDrawListener(this)
-        card.invalidate()
+        redraw()
     }
 
     fun update(next: NowBarConfig) {
         config = next
         renderer.config = next
+        expandedRenderer?.config = next
         geometryBlocked = false
         overrides.fill(0)
         if (!next.trackTransition && !next.dropletEntrance) renderer.cancelAnimations()
-        card.invalidate()
+        redraw()
     }
 
     fun playEntrance() {
         entrancePending = true
-        card.invalidate()
+        redraw()
     }
 
     fun showTrack(track: Track) {
         if (!card.isShown) return
         renderer.showTrack(track, SystemClock.uptimeMillis())
-        card.invalidate()
+        redraw()
     }
 
     /** What was found and covered on this card, for the report. */
     fun describe(): String {
         fun kind(value: Any?) = value?.javaClass?.name?.substringAfterLast('.') ?: "none"
-        return "$name ${card.width}x${card.height} samsungBg=${kind(background)}" +
-            " hiddenBg=${clearedBackgrounds.entries.map { "${kind(it.key)}:${kind(it.value)}" }}" +
-            " hiddenImages=${hiddenImages.size} sizePaused=$geometryBlocked"
+        return "$name ${card.width}x${card.height} glassOn=${idName(pill).ifEmpty { "card" }} ${pill.width}x${pill.height}" +
+            " samsungBg=${kind(background)} muted=${muted.keys.map { idName(it).ifEmpty { kind(it) } }}" +
+            " expanded=${expanded != null} frames=$frames sizePaused=$geometryBlocked"
     }
 
     fun hasText(text: String): Boolean = descendants(card).any { it is TextView && it.text?.toString() == text }
@@ -178,10 +216,11 @@ internal class NowBarSkin(
         hiddenContent.clear()
         hiddenImages.forEach { (view, alpha) -> view.alpha = alpha }
         hiddenImages.clear()
-        clearedBackgrounds.forEach { (view, drawable) -> putBack(view, drawable) }
-        clearedBackgrounds.clear()
-        if (card.background === glass) putBack(card, background)
-        card.clipToOutline = clipToOutline
+        muted.forEach { (view, stand) -> if (view.background === stand) putBack(view, stand.original) }
+        muted.clear()
+        if (pill.background === glass) putBack(pill, background)
+        expanded?.let { if (it.background === expandedGlass) putBack(it, expandedBackground) }
+        pill.clipToOutline = clipToOutline
         unclipped.forEach { parent ->
             val clip = clips[parent] ?: return@forEach
             if (--clip.users > 0) return@forEach
@@ -190,7 +229,7 @@ internal class NowBarSkin(
             clips.remove(parent)
         }
         unclipped.clear()
-        card.invalidate()
+        redraw()
     }
 
     /** A background can bring its own padding with it, so the view's padding is put back after. */
@@ -208,20 +247,19 @@ internal class NowBarSkin(
 
     private fun frame(): Boolean {
         if (!card.isShown || card.width == 0 || card.height == 0) return true
+        frames++
         val now = SystemClock.uptimeMillis()
-        if (!renderer.isSized) renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
-        if (entrancePending) {
+        cover()
+        refreshWallpaper()
+        covers()
+        hideSamsungPaint()
+        // Samsung shrinks a card it is not showing to nothing; there is no bar to draw then.
+        val present = pill.width > 1 && pill.height > 1
+        if (present && !renderer.isSized) renderer.setSize(pill.width.toFloat(), pill.height.toFloat(), now)
+        if (present && entrancePending) {
             entrancePending = false
             renderer.startEntrance(now)
         }
-        if (card.background !== glass) {
-            // Samsung re-applied its own background; remember the new one and cover it again.
-            background = card.background
-            card.background = glass
-        }
-        refreshWallpaper()
-        covers()
-        hideSamsungBackdrops()
 
         if (config.customGeometry && !geometryBlocked) {
             if (!applyGeometry(now)) {
@@ -231,7 +269,7 @@ internal class NowBarSkin(
         }
         if (!config.customGeometry || geometryBlocked) {
             releaseGeometry()
-            renderer.setSize(card.width.toFloat(), card.height.toFloat(), now)
+            if (present) renderer.setSize(pill.width.toFloat(), pill.height.toFloat(), now)
         }
         skippedLastFrame = false
         val moving = renderer.step(now)
@@ -240,13 +278,18 @@ internal class NowBarSkin(
             if (geometryBlocked) releaseGeometry()
         }
         hideContent(renderer.showingTrack(now))
+        val opened = expanded
+        if (opened != null && opened.alpha > 0f && opened.width > 1 && opened.height > 1) {
+            expandedRenderer?.setSize(opened.width.toFloat(), opened.height.toFloat(), now)
+            if (expandedRenderer?.step(now) == true) opened.postInvalidateOnAnimation()
+        }
 
         val playing = renderer.isPlaying(now)
         // Only on a change: this setter redraws the window even when the value stays the same.
         val clip = clipToOutline && !playing
-        if (card.clipToOutline != clip) card.clipToOutline = clip
+        if (pill.clipToOutline != clip) pill.clipToOutline = clip
         if (moving) {
-            card.postInvalidateOnAnimation()
+            pill.postInvalidateOnAnimation()
         } else if (config.liquidMovement > 0f && !tickScheduled && isScreenOn() && !isFadedOut()) {
             // Idle liquid motion runs at about 30 frames a second to spare the battery.
             tickScheduled = true
@@ -259,29 +302,85 @@ internal class NowBarSkin(
         val current = wallpaper() ?: return
         if (current === appliedWallpaper) return
         renderer.setBackdrop(current.bitmap, current.screenWidth, current.screenHeight)
+        expandedRenderer?.setBackdrop(current.bitmap, current.screenWidth, current.screenHeight)
         appliedWallpaper = current
+        redraw()
     }
 
-    /** Full-size backgrounds and pictures behind the content would hide the glass. */
-    private fun hideSamsungBackdrops() {
-        for (view in descendants(card, 2)) {
-            if (view.width < card.width * .9f || view.height < card.height * .9f) continue
-            view.background?.let {
-                clearedBackgrounds[view] = it
-                view.background = null
-            }
-            if (view is ImageView && view.alpha > 0f && view !in hiddenContent) {
-                hiddenImages[view] = view.alpha
-                view.alpha = 0f
-            }
+    private fun idName(view: View): String = names.getOrPut(view) {
+        if (view.id == View.NO_ID) "" else runCatching { view.resources.getResourceEntryName(view.id) }.getOrDefault("")
+    }
+
+    private fun redraw() {
+        card.invalidate()
+        pill.invalidate()
+        expanded?.invalidate()
+    }
+
+    /** Puts the glass in place, again if Samsung has put its own background back. */
+    private fun cover() {
+        if (pill.background !== glass) {
+            background = pill.background
+            pill.background = glass
         }
+        val opened = expanded ?: return
+        if (opened.background !== expandedGlass) {
+            expandedBackground = opened.background
+            opened.background = expandedGlass
+        }
+    }
+
+    /** Samsung stacks several painted layers on the bar; any one of them would bury the glass. */
+    private fun hideSamsungPaint() {
+        if (pill !== card) mute(card)
+        paint(card, card.width, card.height, 4)
+        expanded?.let { if (it is ViewGroup && it.width > 1) paint(it, it.width, it.height, 3) }
+    }
+
+    private fun paint(parent: ViewGroup, width: Int, height: Int, depth: Int) {
+        for (i in 0 until parent.childCount) {
+            val view = parent.getChildAt(i)
+            // The expanded player is handled on its own, with its own size.
+            if (view === expanded) continue
+            if (view !== pill) {
+                val id = idName(view)
+                val covering = view.width >= width * .9f && view.height >= height * .9f && view !is TextView
+                if (id in LIGHT_IDS) {
+                    if (view.alpha > 0f) {
+                        hiddenImages.getOrPut(view) { view.alpha }
+                        view.alpha = 0f
+                    }
+                } else if (id in PAINT_IDS || covering) {
+                    mute(view)
+                    if (view is ImageView && view.alpha > 0f && view !in hiddenContent) {
+                        hiddenImages.getOrPut(view) { view.alpha }
+                        view.alpha = 0f
+                    }
+                }
+            }
+            if (view is ViewGroup && depth > 1) paint(view, width, height, depth - 1)
+        }
+    }
+
+    private fun mute(view: View) {
+        val current = view.background ?: return
+        if (current is MutedDrawable) return
+        val stand = MutedDrawable(current)
+        muted[view] = stand
+        view.background = stand
+    }
+
+    /** Everything Samsung shows on the bar: the parts that step aside for a song change. */
+    private fun contentViews(): List<View> {
+        val own = (0 until card.childCount).map { card.getChildAt(it) }.filter { it !== pill && it !== expanded }
+        val inside = (pill as? ViewGroup)?.takeIf { it !== card }?.let { group -> (0 until group.childCount).map { group.getChildAt(it) } }
+        return own + inside.orEmpty()
     }
 
     private fun hideContent(hide: Boolean) {
         if (hide) {
             contentHidden = true
-            for (i in 0 until card.childCount) {
-                val child = card.getChildAt(i)
+            for (child in contentViews()) {
                 if (child !in hiddenContent) hiddenContent[child] = child.alpha
                 child.animate().cancel()
                 child.alpha = 0f
@@ -423,7 +522,7 @@ internal class NowBarSkin(
     }
 
     private fun applyPadding(expanded: Boolean, now: Long) {
-        val current = Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
+        val current = paddingOf(padded)
         val last = setPadding
         if (last == null) {
             padding = current
@@ -440,7 +539,7 @@ internal class NowBarSkin(
         val extra = (config.contentPadding * density).roundToInt()
         val spacing = if (expanded) (config.expandedSpacing * density / 2f).roundToInt() else 0
         val wanted = Padding(padding.left + extra, padding.top + extra + spacing, padding.right + extra, padding.bottom + extra + spacing)
-        if (current != wanted) card.setPadding(wanted.left, wanted.top, wanted.right, wanted.bottom)
+        if (current != wanted) padded.setPadding(wanted.left, wanted.top, wanted.right, wanted.bottom)
         setPadding = wanted
     }
 
@@ -459,8 +558,7 @@ internal class NowBarSkin(
     }
 
     private fun scaleContent(factor: Float) {
-        for (i in 0 until card.childCount) {
-            val child = card.getChildAt(i)
+        for (child in contentViews()) {
             val scale = factor.coerceIn(.3f, 1f)
             if (child.scaleX != scale) child.scaleX = scale
             if (child.scaleY != scale) child.scaleY = scale
@@ -477,7 +575,7 @@ internal class NowBarSkin(
             card.layoutParams = it
         }
         if (setPadding != null) {
-            card.setPadding(padding.left, padding.top, padding.right, padding.bottom)
+            padded.setPadding(padding.left, padding.top, padding.right, padding.bottom)
             setPadding = null
         }
         if (!setX.isNaN()) card.translationX = baseX
@@ -509,6 +607,9 @@ internal class NowBarSkin(
         val boxes = mutableListOf<RectF>()
         for (view in descendants(card)) {
             if (view is ViewGroup || !view.isShown || view.width == 0 || view.height == 0) continue
+            // The hidden expanded player is far bigger than the bar and must not count.
+            if (generateSequence(view) { it.parent as? View }.takeWhile { it !== card }
+                    .any { it === expanded || (hiddenContent[it] ?: it.alpha) == 0f }) continue
             if (view.width >= card.width * .9f && view.height >= card.height * .9f) continue
             view.getLocationInWindow(at)
             val x = (at[0] - cardAt[0]).toFloat()
@@ -527,8 +628,7 @@ internal class NowBarSkin(
             row = max(row, wide)
             column = max(column, tall)
         }
-        val own = if (setPadding != null) padding
-        else Padding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom)
+        val own = if (setPadding != null) padding else paddingOf(padded)
         val extra = (12f + 2f * config.contentPadding) * density
         val needWidth = if (boxes.isEmpty()) 1f else row + own.left + own.right + extra
         val needHeight = if (boxes.isEmpty()) 1f else column + own.top + own.bottom + extra
@@ -548,11 +648,13 @@ internal class NowBarSkin(
         else -> view.width.toFloat()
     }
 
+    private fun paddingOf(view: View) = Padding(view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom)
+
     private fun contentSignature(): Int =
         descendants(card).fold(1) { hash, view -> 31 * hash + view.visibility + 17 * System.identityHashCode(view) }
 
     /** System UI often hides things by fading them out, which still counts as "shown". */
-    private fun isFadedOut() = generateSequence<View>(card) { it.parent as? View }.any { it.alpha == 0f }
+    private fun isFadedOut() = generateSequence<View>(pill) { it.parent as? View }.any { it.alpha == 0f }
 
     private fun isScreenOn() =
         card.context.getSystemService(PowerManager::class.java)?.isInteractive == true
@@ -565,12 +667,13 @@ internal class NowBarSkin(
         }
     }
 
-    private inner class GlassDrawable : Drawable() {
+    private inner class GlassDrawable(private val host: View, private val renderer: LiquidGlassRenderer) : Drawable() {
         private val location = IntArray(2)
         private val fallback = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(150, 40, 52, 76) }
 
         override fun draw(canvas: Canvas) {
             val area = bounds
+            if (area.width() < 2 || area.height() < 2) return
             val radius = NowBarGeometry.corner(config.cornerRadius * density, area.width().toFloat(), area.height().toFloat())
             if (!canvas.isHardwareAccelerated) {
                 // Screenshots of the view drawn in software cannot run shaders.
@@ -578,7 +681,8 @@ internal class NowBarSkin(
                 return
             }
             guard {
-                card.getLocationOnScreen(location)
+                if (!renderer.isSized) renderer.setSize(area.width().toFloat(), area.height().toFloat(), SystemClock.uptimeMillis())
+                host.getLocationOnScreen(location)
                 renderer.draw(
                     canvas, area.exactCenterX(), area.exactCenterY(),
                     location[0].toFloat(), location[1].toFloat(), SystemClock.uptimeMillis()
