@@ -1,0 +1,19 @@
+--------- beginning of main
+01-01 00:23:34.685  2575  2594 I TestRunner: run started: 3 tests
+01-01 00:23:34.686  2575  2594 I TestRunner: started: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
+01-01 00:23:36.875  2575  2594 I LiquidSystem: test step: build the card
+01-01 00:23:38.475  2575  2594 I LiquidSystem: test step: attach
+01-01 00:23:42.491  2575  2594 I LiquidSystem: test step: check the glass and size
+01-01 00:23:44.587  2575  2594 I LiquidSystem: quiet two seconds: 0 layouts, 33 frames
+01-01 00:23:45.323  2575  2594 I LiquidSystem: test step: play a song
+01-01 00:23:46.580  2575  2594 I LiquidSystem: test step: skip to the next song
+01-01 00:23:51.215  2575  2594 I LiquidSystem: test step: Samsung expands the card
+01-01 00:23:55.305  2575  2594 I LiquidSystem: test step: switch off
+01-01 00:23:58.414  2575  2594 I TestRunner: finished: replacesGlassAppliesGeometryReactsToSongsAndRestores(com.liquidsystem.NowBarHookTest)
+01-01 00:23:58.727  2575  2594 I TestRunner: started: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
+01-01 00:24:06.429  2575  2594 I LiquidSystem: quiet two seconds: 0 layouts, 0 frames
+01-01 00:24:06.438  2575  2594 I TestRunner: finished: stopsResizingACardThatKeepsPuttingItsSizeBack(com.liquidsystem.NowBarHookTest)
+01-01 00:24:06.804  2575  2594 I TestRunner: started: putsSamsungsViewsBackAfterItAnimatesACardAndTwoCardsShareAContainer(com.liquidsystem.NowBarHookTest)
+01-01 00:24:13.571  2575  2594 I LiquidSystem: test step: Samsung animates the first card
+01-01 00:24:19.558  2575  2594 I TestRunner: finished: putsSamsungsViewsBackAfterItAnimatesACardAndTwoCardsShareAContainer(com.liquidsystem.NowBarHookTest)
+01-01 00:24:19.663  2575  2594 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
