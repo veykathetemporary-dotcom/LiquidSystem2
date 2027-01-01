@@ -46,6 +46,10 @@ internal class NowBarController(private val log: (priority: Int, message: String
     private val gradients = WeakHashMap<View, String>()
     private val gradientAlpha = WeakHashMap<View, Float>()
     private val seen = sortedSetOf<String>()
+    private val stacks = WeakHashMap<View, Boolean>()
+    private var lastError = "none"
+    // A report only: a failure here must never count towards switching the glass off.
+    private val snapshot = Runnable { runCatching { writeSnapshot() } }
 
     private var wallpaper: Wallpaper? = null
     private var tracks: TrackWatcher? = null
@@ -81,8 +85,10 @@ internal class NowBarController(private val log: (priority: Int, message: String
         resolver.registerContentObserver(Settings.Global.getUriFor(NowBarKeys.CONFIG), false, observer)
         resolver.registerContentObserver(Settings.Global.getUriFor(NowBarKeys.OFF), false, observer)
         app.registerReceiver(object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) =
-                guard { skins.values.toList().forEach { it.playEntrance() } }
+            override fun onReceive(context: Context, intent: Intent) = guard {
+                skins.values.toList().forEach { it.playEntrance() }
+                scheduleSnapshot()
+            }
         }, IntentFilter(Intent.ACTION_SCREEN_ON))
         WallpaperManager.getInstance(app).addOnColorsChangedListener(
             { _: WallpaperColors?, _: Int -> if (active) refreshWallpaper() },
@@ -93,6 +99,8 @@ internal class NowBarController(private val log: (priority: Int, message: String
 
     private fun onNowBarView(view: View, name: String) {
         if (seen.add(name)) put(NowBarKeys.SEEN, seen.joinToString(","))
+        if (name.contains("CardStack")) stacks[view] = true
+        scheduleSnapshot()
         when {
             name.contains("Gradient") -> gradients[view] = name
             view is ViewGroup && name.contains("Card") && !name.contains("Stack") -> {
@@ -108,6 +116,24 @@ internal class NowBarController(private val log: (priority: Int, message: String
             }
         }
         report()
+    }
+
+    /** Waits until Samsung has finished laying the views out. */
+    private fun scheduleSnapshot() {
+        main.removeCallbacks(snapshot)
+        main.postDelayed(snapshot, 2000)
+    }
+
+    private fun writeSnapshot() {
+        // The holder of the card stack shows every card, including any with an unexpected name.
+        val containers = (stacks.keys.toList().ifEmpty { cards.keys.toList() })
+            .filter { it.isAttachedToWindow }
+            .map { it.parent as? View ?: it }
+            .distinct()
+        val screen = wallpaper?.let { "${it.bitmap.width}x${it.bitmap.height}" } ?: "none"
+        val header = "wallpaper=$screen errors=$errors last=$lastError\n" +
+            skins.values.joinToString("") { it.describe() + "\n" }
+        put(NowBarKeys.LAYOUT, header.take(1500) + describeLayout(containers, 6000))
     }
 
     private fun dress(card: ViewGroup) {
@@ -231,6 +257,8 @@ internal class NowBarController(private val log: (priority: Int, message: String
             block()
         } catch (error: Throwable) {
             errors++
+            lastError = "${error.javaClass.simpleName}: ${error.message?.take(160)} at " +
+                error.stackTrace.firstOrNull { it.className.startsWith("com.liquidsystem") }
             log(Log.ERROR, "Now Bar integration error $errors", error)
             if (errors == 3) {
                 main.post {

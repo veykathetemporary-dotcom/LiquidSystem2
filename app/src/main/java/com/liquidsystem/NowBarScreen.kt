@@ -418,4 +418,6 @@ private fun report(context: Context, hook: HookState, scan: List<String>?): Stri
         scan.isEmpty() -> "nothing found"
         else -> scan.joinToString()
     })
+    appendLine("Layout:")
+    appendLine(runCatching { Settings.Global.getString(context.contentResolver, NowBarKeys.LAYOUT) }.getOrNull() ?: "none")
 }

@@ -156,6 +156,14 @@ internal class NowBarSkin(
         card.invalidate()
     }
 
+    /** What was found and covered on this card, for the report. */
+    fun describe(): String {
+        fun kind(value: Any?) = value?.javaClass?.name?.substringAfterLast('.') ?: "none"
+        return "$name ${card.width}x${card.height} samsungBg=${kind(background)}" +
+            " hiddenBg=${clearedBackgrounds.entries.map { "${kind(it.key)}:${kind(it.value)}" }}" +
+            " hiddenImages=${hiddenImages.size} sizePaused=$geometryBlocked"
+    }
+
     fun hasText(text: String): Boolean = descendants(card).any { it is TextView && it.text?.toString() == text }
 
     fun restore() {

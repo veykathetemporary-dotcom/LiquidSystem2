@@ -163,6 +163,9 @@ class NowBarHookTest {
                 assertEquals("buttons must keep working", 1, clicks)
             }
             assertTrue("status was ${status()}", status().endsWith("|active|StandInNowBarMediaCardView"))
+            val layout = Settings.Global.getString(context.contentResolver, NowBarKeys.LAYOUT).orEmpty()
+            assertTrue("no layout snapshot: $layout", layout.contains("StandInNowBarMediaCardView "))
+            assertTrue("the snapshot must not hold what is on screen", !layout.contains("First Song"))
             val (layouts, frames) = quietActivity(card)
             assertTrue("the card is being laid out over and over: $layouts", layouts <= 2)
             assertTrue("resting glass redraws too often: $frames", frames <= 75)

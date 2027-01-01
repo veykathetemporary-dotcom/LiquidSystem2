@@ -21,5 +21,8 @@ object NowBarKeys {
     /** Written by the hook: recent System UI starts, to detect a crash loop. */
     const val STARTS = "liquid_now_bar_starts"
 
+    /** Written by the hook: an outline of the views around the Now Bar, for the report. */
+    const val LAYOUT = "liquid_now_bar_layout"
+
     const val SYSTEM_UI = "com.android.systemui"
 }
