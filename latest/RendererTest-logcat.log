@@ -1,5 +1,0 @@
---------- beginning of main
-01-01 00:00:06.768  2196  2340 I TestRunner: run started: 1 tests
-01-01 00:00:06.768  2196  2340 I TestRunner: started: everyAnimationPhaseDraws(com.liquidsystem.RendererTest)
-01-01 00:00:16.934  2196  2340 I TestRunner: finished: everyAnimationPhaseDraws(com.liquidsystem.RendererTest)
-01-01 00:00:17.544  2196  2340 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
