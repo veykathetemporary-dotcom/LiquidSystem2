@@ -287,6 +287,43 @@ class NowBarHookTest {
         }
     }
 
+    @Test
+    fun reportsTheStatusBarWhenAskedAndKeepsTheAlwaysOnDisplayReportApart() {
+        put(NowBarKeys.CONFIG, NowBarConfig(enabled = true, dropletEntrance = false, liquidMovement = 0f).encode())
+        put(NowBarKeys.STATUS, "untouched")
+        put(NowBarKeys.TOP, "")
+        lateinit var bar: FrameLayout
+        lateinit var card: StandInNowBarMediaCardView
+        onMain {
+            bar = FrameLayout(activity).apply { id = R.id.status_bar }
+            bar.addView(TextView(activity).apply { text = "Private words" })
+            card = StandInNowBarMediaCardView(activity)
+            val host = FrameLayout(activity)
+            host.addView(bar, FrameLayout.LayoutParams(px(300f), px(30f), Gravity.TOP))
+            host.addView(card, FrameLayout.LayoutParams(px(300f), px(80f), Gravity.CENTER))
+            activity.setContentView(host)
+        }
+        Thread.sleep(500)
+        onMain {
+            NowBarController { _, message, error -> Log.w("LiquidSystem", message, error) }.onViewAttached(bar)
+        }
+        put(NowBarKeys.ASK, System.currentTimeMillis().toString())
+        Thread.sleep(1500)
+        val top = Settings.Global.getString(context.contentResolver, NowBarKeys.TOP).orEmpty()
+        assertTrue("no status bar outline: $top", top.contains("status_bar") && top.contains("TextView"))
+        assertTrue("the outline must not hold what is on screen", !top.contains("Private words"))
+
+        put(NowBarKeys.STATUS, "untouched")
+        onMain {
+            NowBarController(NowBarKeys.AOD_SUFFIX) { _, message, error -> Log.w("LiquidSystem", message, error) }
+                .onViewAttached(card)
+        }
+        Thread.sleep(2000)
+        assertEquals("untouched", status())
+        val aod = Settings.Global.getString(context.contentResolver, NowBarKeys.STATUS + NowBarKeys.AOD_SUFFIX).orEmpty()
+        assertTrue("status was $aod", aod.endsWith("|active|StandInNowBarMediaCardView"))
+    }
+
     /** Built like the media card on a Galaxy S25: painted layers stacked on top of each other. */
     @Test
     fun glassReplacesTheCardSamsungPaintsAndIsNotBuriedUnderIt() {

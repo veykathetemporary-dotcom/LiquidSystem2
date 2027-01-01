@@ -7,24 +7,24 @@ import android.view.ViewGroup
  * A short outline of the views around the Now Bar, for "Copy report". Samsung's layout cannot be
  * read from outside the phone. It records class names, ids and sizes, never text or pictures.
  */
-internal fun describeLayout(containers: List<View>, limit: Int): String {
+internal fun describeLayout(containers: List<View>, limit: Int, maxDepth: Int = 7): String {
     val out = StringBuilder()
     for (container in containers) {
         if (out.length >= limit) break
         out.append("inside: ")
         out.append(generateSequence(container.parent as? View) { it.parent as? View }.joinToString(" < ") { brief(it) })
         out.append('\n')
-        outline(container, 0, out, limit)
+        outline(container, 0, out, limit, maxDepth)
     }
     return if (out.length <= limit) out.toString() else out.substring(0, limit) + "…cut"
 }
 
-private fun outline(view: View, depth: Int, out: StringBuilder, limit: Int) {
+private fun outline(view: View, depth: Int, out: StringBuilder, limit: Int, maxDepth: Int) {
     if (out.length >= limit) return
     repeat(depth) { out.append(' ') }
     out.append(brief(view)).append('\n')
-    if (view is ViewGroup && view.visibility != View.GONE && depth < 7) {
-        for (i in 0 until view.childCount) outline(view.getChildAt(i), depth + 1, out, limit)
+    if (view is ViewGroup && view.visibility != View.GONE && depth < maxDepth) {
+        for (i in 0 until view.childCount) outline(view.getChildAt(i), depth + 1, out, limit, maxDepth)
     }
 }
 

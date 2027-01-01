@@ -24,12 +24,15 @@ internal object RootAccessBridge {
     }
 
     fun allowNowBarIntegration(): Boolean =
-        run("settings delete global ${NowBarKeys.OFF} && settings delete global ${NowBarKeys.STARTS}")
+        run("settings delete global ${NowBarKeys.OFF} && settings delete global ${NowBarKeys.STARTS} && settings delete global ${NowBarKeys.STARTS}${NowBarKeys.AOD_SUFFIX}")
 
     fun restoreSamsungNowBar(): Boolean = run("settings put global ${NowBarKeys.OFF} user")
 
+    /** Asks the hook to write down the layouts now, while the status bar is on screen. */
+    fun askForLayouts(): Boolean = run("settings put global ${NowBarKeys.ASK} ${System.currentTimeMillis()}")
+
     fun restartSystemUi(): Boolean =
-        run("settings delete global ${NowBarKeys.STARTS}; kill $(pidof ${NowBarKeys.SYSTEM_UI})")
+        run("settings delete global ${NowBarKeys.STARTS}; settings delete global ${NowBarKeys.STARTS}${NowBarKeys.AOD_SUFFIX}; kill $(pidof ${NowBarKeys.SYSTEM_UI})")
 
     private fun run(command: String): Boolean {
         val process = try {

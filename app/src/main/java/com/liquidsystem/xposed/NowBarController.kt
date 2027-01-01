@@ -19,6 +19,7 @@ import com.liquidsystem.nowbar.Marks
 import com.liquidsystem.nowbar.NowBarConfig
 import com.liquidsystem.nowbar.NowBarKeys
 import com.liquidsystem.nowbar.Track
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
@@ -31,12 +32,17 @@ import kotlin.concurrent.thread
  * switch it off; and the [NowBarKeys.OFF] setting turns it off from outside.
  */
 @RequiresApi(33)
-internal class NowBarController(private val log: (priority: Int, message: String, error: Throwable?) -> Unit) {
+internal class NowBarController(
+    /** Empty in System UI. Other processes report under their own keys so they do not overwrite it. */
+    private val suffix: String = "",
+    private val log: (priority: Int, message: String, error: Throwable?) -> Unit
+) {
     private val main = Handler(Looper.getMainLooper())
     private var context: Context? = null
     private var config = NowBarConfig()
     private var switchedOff = false
     private var errors = 0
+    private var pausedForCrashes = false
     private var startChecked = false
 
     private val classNames = ConcurrentHashMap<Class<*>, String>()
@@ -55,13 +61,18 @@ internal class NowBarController(private val log: (priority: Int, message: String
     private var tracks: TrackWatcher? = null
     private val logos = HashMap<String, Mark>()
 
-    private val active get() = config.enabled && !switchedOff && errors < 3
+    private val active get() = config.enabled && !switchedOff && !pausedForCrashes && errors < 3
+    private var statusBar: WeakReference<View>? = null
+    private val barNames = HashMap<Int, Boolean>()
 
     fun onViewAttached(view: View) {
         if (Looper.myLooper() != Looper.getMainLooper()) return
         if (context == null) guard { start(view.context) }
         val name = classNames.getOrPut(view.javaClass) { nowBarName(view.javaClass) }
-        if (name.isEmpty()) return
+        if (name.isEmpty()) {
+            if (suffix.isEmpty()) guardReport { noteStatusBar(view) }
+            return
+        }
         guard { onNowBarView(view, name) }
     }
 
@@ -75,6 +86,25 @@ internal class NowBarController(private val log: (priority: Int, message: String
         return ""
     }
 
+    /** Remembers the status bar so its layout can be reported. It is never changed. */
+    private fun noteStatusBar(view: View) {
+        if (view.id == View.NO_ID) return
+        val isBar = barNames.getOrPut(view.id) {
+            runCatching { view.resources.getResourceEntryName(view.id) }.getOrNull() == "status_bar"
+        }
+        if (isBar) statusBar = WeakReference(view)
+    }
+
+    private fun writeStatusBar() {
+        val bar = statusBar?.get()?.takeIf { it.isAttachedToWindow } ?: return
+        put(NowBarKeys.TOP + suffix, describeLayout(listOf(bar), 12000, 14))
+    }
+
+    /** For reports only: a failure here must never count towards switching the glass off. */
+    private fun guardReport(block: () -> Unit) {
+        runCatching(block).onFailure { log(Log.WARN, "Could not report", it) }
+    }
+
     private fun start(anyContext: Context) {
         val app = anyContext.applicationContext ?: anyContext
         context = app
@@ -84,6 +114,12 @@ internal class NowBarController(private val log: (priority: Int, message: String
         val resolver = app.contentResolver
         resolver.registerContentObserver(Settings.Global.getUriFor(NowBarKeys.CONFIG), false, observer)
         resolver.registerContentObserver(Settings.Global.getUriFor(NowBarKeys.OFF), false, observer)
+        resolver.registerContentObserver(Settings.Global.getUriFor(NowBarKeys.ASK), false, object : ContentObserver(main) {
+            override fun onChange(selfChange: Boolean) = guardReport {
+                writeStatusBar()
+                writeSnapshot()
+            }
+        })
         app.registerReceiver(object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) = guard {
                 skins.values.toList().forEach { it.playEntrance() }
@@ -100,7 +136,7 @@ internal class NowBarController(private val log: (priority: Int, message: String
     }
 
     private fun onNowBarView(view: View, name: String) {
-        if (seen.add(name)) put(NowBarKeys.SEEN, seen.joinToString(","))
+        if (seen.add(name)) put(NowBarKeys.SEEN + suffix, seen.joinToString(","))
         if (name.contains("CardStack")) stacks[view] = true
         scheduleSnapshot()
         when {
@@ -142,7 +178,7 @@ internal class NowBarController(private val log: (priority: Int, message: String
         } ?: "not read yet"
         val header = "wallpaper=$screen errors=$errors last=$lastError\n" +
             skins.values.joinToString("") { it.describe() + "\n" }
-        put(NowBarKeys.LAYOUT, header.take(1500) + describeLayout(containers, 6000))
+        put(NowBarKeys.LAYOUT + suffix, header.take(1500) + describeLayout(containers, 6000))
     }
 
     private fun dress(card: ViewGroup) {
@@ -224,17 +260,27 @@ internal class NowBarController(private val log: (priority: Int, message: String
         startChecked = true
         val app = context ?: return false
         val now = System.currentTimeMillis()
-        val recent = Settings.Global.getString(app.contentResolver, NowBarKeys.STARTS).orEmpty()
+        val recent = Settings.Global.getString(app.contentResolver, NowBarKeys.STARTS + suffix).orEmpty()
             .split(',').mapNotNull { it.toLongOrNull() }.filter { now - it in 0..900_000 } + now
-        put(NowBarKeys.STARTS, recent.joinToString(","))
+        // A process that cannot count its own starts cannot spot a crash loop, so it is left alone.
+        if (!put(NowBarKeys.STARTS + suffix, recent.joinToString(","))) {
+            pausedForCrashes = true
+            return false
+        }
         if (recent.size >= 4) {
-            switchedOff = true
-            put(NowBarKeys.OFF, "crash-loop")
+            // Only System UI switches everything off. Android may restart other processes for
+            // ordinary reasons, so those only stop themselves.
+            if (suffix.isEmpty()) {
+                switchedOff = true
+                put(NowBarKeys.OFF, "crash-loop")
+            } else {
+                pausedForCrashes = true
+            }
             report()
             return false
         }
         // Only ten crash-free minutes clear the count, so a slow loop is caught as well.
-        main.postDelayed({ put(NowBarKeys.STARTS, "") }, 600_000)
+        main.postDelayed({ put(NowBarKeys.STARTS + suffix, "") }, 600_000)
         return true
     }
 
@@ -242,6 +288,7 @@ internal class NowBarController(private val log: (priority: Int, message: String
         val (state, detail) = when {
             errors >= 3 -> "error" to "Turned itself off after repeated errors"
             switchedOff -> "off" to "Emergency off switch is set"
+            pausedForCrashes -> "off" to "Paused here after repeated restarts"
             !config.enabled -> "off" to "Turned off in the app"
             skins.isNotEmpty() -> "active" to skins.values.map { it.name }.distinct().joinToString() +
                 if (skins.values.any { it.geometryBlocked }) " (size controls paused: Samsung keeps resizing the card)" else ""
@@ -250,15 +297,16 @@ internal class NowBarController(private val log: (priority: Int, message: String
         val line = "$state|$detail"
         if (line == lastReport) return
         lastReport = line
-        put(NowBarKeys.STATUS, "${System.currentTimeMillis()}|$line")
+        put(NowBarKeys.STATUS + suffix, "${System.currentTimeMillis()}|$line")
     }
 
     private var lastReport = ""
 
-    private fun put(key: String, value: String) {
-        val app = context ?: return
-        runCatching { Settings.Global.putString(app.contentResolver, key, value) }
+    private fun put(key: String, value: String): Boolean {
+        val app = context ?: return false
+        return runCatching { Settings.Global.putString(app.contentResolver, key, value) }
             .onFailure { log(Log.WARN, "Could not write $key", it) }
+            .getOrDefault(false)
     }
 
     fun guard(block: () -> Unit) {

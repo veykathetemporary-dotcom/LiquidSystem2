@@ -332,7 +332,7 @@ private fun SystemSection(
             }
         }
         Spacer(Modifier.height(10.dp))
-        Note("In LSPosed, enable Liquid System with System UI in its scope. Emergency off switch, from any root terminal: settings put global ${NowBarKeys.OFF} 1")
+        Note("In LSPosed, enable Liquid System with System UI and Always On Display in its scope. Emergency off switch, from any root terminal: settings put global ${NowBarKeys.OFF} 1")
     }
     SettingsGroup(hazeState, "COMPATIBILITY") {
         SettingInfo("Device", Build.MANUFACTURER + " " + Build.MODEL)
@@ -353,9 +353,13 @@ private fun SystemSection(
         }
         Spacer(Modifier.height(10.dp))
         LiquidButton("Copy report", accent) {
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("Liquid Now Bar report", report(context, readHookState(context), scan)))
-            message = "Report copied."
+            scope.launch {
+                message = "Collecting the report…"
+                if (withContext(Dispatchers.IO) { RootAccessBridge.askForLayouts() }) delay(1500)
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("Liquid Now Bar report", report(context, readHookState(context), scan)))
+                message = "Report copied."
+            }
         }
     }
 }
@@ -418,6 +422,14 @@ private fun report(context: Context, hook: HookState, scan: List<String>?): Stri
         scan.isEmpty() -> "nothing found"
         else -> scan.joinToString()
     })
+    fun setting(key: String) =
+        runCatching { Settings.Global.getString(context.contentResolver, key) }.getOrNull() ?: "none"
     appendLine("Layout:")
-    appendLine(runCatching { Settings.Global.getString(context.contentResolver, NowBarKeys.LAYOUT) }.getOrNull() ?: "none")
+    appendLine(setting(NowBarKeys.LAYOUT))
+    appendLine("Always On Display hook: " + setting(NowBarKeys.STATUS + NowBarKeys.AOD_SUFFIX))
+    appendLine("Always On Display views seen: " + setting(NowBarKeys.SEEN + NowBarKeys.AOD_SUFFIX))
+    appendLine("Always On Display layout:")
+    appendLine(setting(NowBarKeys.LAYOUT + NowBarKeys.AOD_SUFFIX))
+    appendLine("Status bar:")
+    appendLine(setting(NowBarKeys.TOP))
 }

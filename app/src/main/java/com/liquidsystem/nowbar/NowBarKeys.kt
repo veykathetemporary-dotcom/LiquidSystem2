@@ -24,5 +24,15 @@ object NowBarKeys {
     /** Written by the hook: an outline of the views around the Now Bar, for the report. */
     const val LAYOUT = "liquid_now_bar_layout"
 
+    /** Written by the app: asks System UI for a fresh picture of the status bar's layout. */
+    const val ASK = "liquid_now_bar_ask"
+
+    /** Written by the hook: an outline of the status bar, for finding its Now Bar pill. */
+    const val TOP = "liquid_now_bar_top"
+
     const val SYSTEM_UI = "com.android.systemui"
+
+    /** Samsung's Always On Display app. It reports under the keys above plus [AOD_SUFFIX]. */
+    const val AOD = "com.samsung.android.app.aodservice"
+    const val AOD_SUFFIX = "_aod"
 }

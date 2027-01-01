@@ -12,7 +12,7 @@ import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
 /**
  * Modern LSPosed entry point.
  *
- * In System UI it installs one hook, on views being attached to a window, and hands the Now Bar
+ * In System UI and Samsung's Always On Display app it installs one hook, on views being attached to a window, and hands the Now Bar
  * ones to [NowBarController]. Nothing is changed until the user turns the integration on.
  */
 class LiquidSystemModule : XposedModule() {
@@ -26,10 +26,11 @@ class LiquidSystemModule : XposedModule() {
     }
 
     override fun onPackageReady(param: PackageReadyParam) {
-        if (param.packageName != NowBarKeys.SYSTEM_UI || !param.isFirstPackage) return
+        val aod = param.packageName == NowBarKeys.AOD
+        if ((param.packageName != NowBarKeys.SYSTEM_UI && !aod) || !param.isFirstPackage) return
         if (Build.VERSION.SDK_INT < 33) return // the glass shader needs Android 13
         try {
-            val controller = NowBarController { priority, message, error ->
+            val controller = NowBarController(if (aod) NowBarKeys.AOD_SUFFIX else "") { priority, message, error ->
                 if (error == null) log(priority, TAG, message) else log(priority, TAG, message, error)
             }
             val attach = View::class.java.getDeclaredMethod("onAttachedToWindow")
